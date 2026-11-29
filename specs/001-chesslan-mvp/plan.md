@@ -12,12 +12,12 @@ O **ChessLAN (Fase 1 — MVP)** é uma aplicação desktop nativa em **Java 21 L
 
 **Language/Version**: Java 21 LTS (OpenJDK 21, compilação com `maven.compiler.release=21`)
 
-**Primary Dependencies**:
-- UI Desktop: OpenJFX `21.0.x` (`javafx-controls`, `javafx-fxml`) + `javafx-maven-plugin`
-- Regras do Xadrez & PGN/FEN: `com.github.bhlangonijr:chesslib:1.3.7` (JitPack, isolada via `ChessEnginePort`)
-- Serialização de Protocolo: `com.fasterxml.jackson.core:jackson-databind` (JSON estruturado versionado; zero serialização nativa Java)
-- Persistência JDBC: `org.xerial:sqlite-jdbc` (binários nativos Windows/Linux embutidos)
-- Logging: `org.slf4j:slf4j-api` + `ch.qos.logback:logback-classic`
+**Primary Dependencies** *(compatíveis com Java 21 LTS e licenças permissivas/GPL+CE)*:
+- UI Desktop: `org.openjfx:javafx-controls` & `javafx-fxml` (`21.0.2`, GPLv2+Classpath Exception) + `javafx-maven-plugin` (`0.0.8`)
+- Regras do Xadrez & PGN/FEN: `com.github.bhlangonijr:chesslib:1.3.7` (JitPack, Apache-2.0, isolada via `ChessEnginePort`)
+- Serialização de Protocolo: `com.fasterxml.jackson.core:jackson-databind` (`2.17.x`, Apache-2.0 — JSON estruturado versionado; zero serialização nativa Java)
+- Persistência JDBC: `org.xerial:sqlite-jdbc` (`3.54.1.0`, Apache-2.0 — binários nativos Windows/Linux embutidos)
+- Logging: `org.slf4j:slf4j-api` (`2.0.x`, MIT) + `ch.qos.logback:logback-classic` (`1.5.x`, EPL-1.0/LGPL-2.1)
 
 **Storage**: SQLite local independente por computador (modo WAL, migrações SQL versionadas `V1__init.sql`, diretório de dados XDG no Linux e `%LOCALAPPDATA%` / `%APPDATA%` no Windows; fora da pasta de instalação)
 
@@ -107,10 +107,10 @@ xadrez-local/
     │   │       ├── theme/        # ThemeManager (DARK/LIGHT runtime switching)
     │   │       ├── navigation/   # SceneNavigator
     │   │       ├── component/    # ChessBoardView, PromotionDialog, MoveListPanel, PlayerBar
-    │   │       └── screen/       # Home, CreateMatch, FindMatch, Game, HistoryReplay, Settings (FXML + ViewModels)
+    │   │       └── screen/       # home, creatematch, findmatch, game, history, settings (FXML + ViewModels)
     │   └── resources/
     │       ├── fxml/
-    │       ├── css/              # base.css, tokens-dark.css, tokens-light.css
+    │       ├── css/              # app.css, tokens-dark.css, tokens-light.css
     │       ├── assets/           # Peças de xadrez + ícone do aplicativo
     │       ├── db/migrations/    # V1__init.sql
     │       └── logback.xml
