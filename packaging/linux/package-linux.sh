@@ -7,6 +7,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PACKAGE_TYPE="${1:-app-image}"
+APP_VERSION="${APP_VERSION:-0.1.0}"
 JAVA_HOME_BIN="${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk}"
 PATH_TO_FX_JMODS="${PATH_TO_FX_JMODS:-}"
 
@@ -47,7 +48,7 @@ MAIN_JAR="$(basename "$(ls "$ROOT_DIR"/target/chesslan-*.jar | head -n1)")"
 "$JAVA_HOME_BIN/bin/jpackage" \
     --type "$PACKAGE_TYPE" \
     --name "ChessLAN" \
-    --app-version "0.1.0" \
+    --app-version "$APP_VERSION" \
     --vendor "ChessLAN" \
     --description "Multiplayer LAN Chess Desktop Application" \
     --runtime-image "$RUNTIME_DIR" \

@@ -1,0 +1,159 @@
+name: Release ChessLAN
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      app_version:
+        description: 'Numeric version for jpackage (e.g. 0.1.0)'
+        required: false
+        default: '0.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Build Linux (deb + portable)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Resolve numeric app version
+        id: version
+        shell: bash
+        run: |
+          RAW="${GITHUB_REF_NAME:-${{ inputs.app_version || '0.1.0' }}}"
+          CLEAN=$(echo "$RAW" | sed -E 's/^v//; s/-.*$//')
+          if [[ ! "$CLEAN" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            CLEAN="0.1.0"
+          fi
+          echo "app_version=$CLEAN" >> "$GITHUB_OUTPUT"
+
+      - name: Download OpenJFX 21.0.2 jmods (Linux x64)
+        run: |
+          mkdir -p "${{ runner.temp }}/fx-jmods"
+          curl -fsSL -o "${{ runner.temp }}/fx-jmods.zip" \
+            "https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_linux-x64_bin-jmods.zip"
+          unzip -q "${{ runner.temp }}/fx-jmods.zip" -d "${{ runner.temp }}/fx-jmods"
+
+      - name: Build Linux portable app-image
+        env:
+          APP_VERSION: ${{ steps.version.outputs.app_version }}
+          PATH_TO_FX_JMODS: ${{ runner.temp }}/fx-jmods/javafx-jmods-21.0.2
+        run: |
+          chmod +x packaging/linux/package-linux.sh
+          ./packaging/linux/package-linux.sh app-image
+          mkdir -p dist
+          tar -C target/installer-linux -czf "dist/ChessLAN-${APP_VERSION}-linux-x64-portable.tar.gz" ChessLAN
+
+      - name: Build Linux .deb package
+        env:
+          APP_VERSION: ${{ steps.version.outputs.app_version }}
+          PATH_TO_FX_JMODS: ${{ runner.temp }}/fx-jmods/javafx-jmods-21.0.2
+        run: |
+          ./packaging/linux/package-linux.sh deb
+          cp target/installer-linux/*.deb "dist/ChessLAN-${APP_VERSION}-linux-x64.deb"
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: chesslan-linux
+          path: dist/*
+
+  build-windows:
+    name: Build Windows (portable zip + msi)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Resolve numeric app version
+        id: version
+        shell: pwsh
+        run: |
+          $raw = if ($env:GITHUB_REF_NAME -like 'v*') { $env:GITHUB_REF_NAME } else { "${{ inputs.app_version }}" }
+          if ([string]::IsNullOrWhiteSpace($raw)) { $raw = "0.1.0" }
+          $clean = ($raw -replace '^v', '' -replace '-.*$', '')
+          if ($clean -notmatch '^\d+\.\d+\.\d+$') { $clean = "0.1.0" }
+          "app_version=$clean" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Download OpenJFX 21.0.2 jmods (Windows x64)
+        shell: pwsh
+        run: |
+          $fxDir = "$env:RUNNER_TEMP\fx-jmods"
+          New-Item -ItemType Directory -Force -Path $fxDir | Out-Null
+          Invoke-WebRequest -Uri "https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_windows-x64_bin-jmods.zip" -OutFile "$env:RUNNER_TEMP\fx-jmods.zip"
+          Expand-Archive -Path "$env:RUNNER_TEMP\fx-jmods.zip" -DestinationPath $fxDir -Force
+
+      - name: Build Windows portable app-image
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.version.outputs.app_version }}"
+          .\packaging\windows\package-windows.ps1 `
+            -PackageType app-image `
+            -AppVersion $ver `
+            -PathToFxJmods "$env:RUNNER_TEMP\fx-jmods\javafx-jmods-21.0.2"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path "target\installer-windows\ChessLAN" -DestinationPath "dist\ChessLAN-$ver-windows-x64-portable.zip" -Force
+
+      - name: Install WiX Toolset 3.14.1 (for MSI)
+        continue-on-error: true
+        shell: pwsh
+        run: choco install wixtoolset --version=3.14.1 -y
+
+      - name: Build Windows .msi installer
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $env:PATH += ";C:\Program Files (x86)\WiX Toolset v3.14\bin"
+          $ver = "${{ steps.version.outputs.app_version }}"
+          .\packaging\windows\package-windows.ps1 `
+            -PackageType msi `
+            -AppVersion $ver `
+            -PathToFxJmods "$env:RUNNER_TEMP\fx-jmods\javafx-jmods-21.0.2"
+          $msi = Get-ChildItem "target\installer-windows\*.msi" | Select-Object -First 1
+          if ($msi) {
+            Copy-Item $msi.FullName "dist\ChessLAN-$ver-windows-x64.msi"
+          }
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: chesslan-windows
+          path: dist/*
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-linux, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

@@ -8,6 +8,7 @@
 param(
     [ValidateSet("app-image", "msi", "exe")]
     [string]$PackageType = "app-image",
+    [string]$AppVersion = "0.1.0",
     [string]$JavaHome = $env:JAVA_HOME,
     [string]$PathToFxJmods = $env:PATH_TO_FX_JMODS
 )
@@ -53,7 +54,7 @@ Copy-Item "$RootDir\target\libs\*.jar" $InputDir
 $jpackageArgs = @(
     "--type", $PackageType,
     "--name", "ChessLAN",
-    "--app-version", "0.1.0",
+    "--app-version", $AppVersion,
     "--vendor", "ChessLAN",
     "--description", "Multiplayer LAN Chess Desktop Application",
     "--runtime-image", $RuntimeDir,
