@@ -1,7 +1,7 @@
 package com.chesslan.infrastructure.network.protocol;
 
 /**
- * Version 1 protocol message types for TCP gameplay and UDP discovery.
+ * Version 2 protocol message types for TCP gameplay and UDP discovery.
  */
 public enum MessageType {
     HELLO,
@@ -10,6 +10,7 @@ public enum MessageType {
     MOVE_REQUEST,
     MOVE_ACCEPTED,
     MOVE_REJECTED,
+    CLOCK_SYNC,
     DRAW_OFFER,
     DRAW_RESPONSE,
     RESIGN,

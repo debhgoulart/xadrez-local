@@ -5,12 +5,14 @@ import com.chesslan.domain.model.DomainEnums.GameResult;
 import com.chesslan.domain.model.DomainEnums.PieceColor;
 import com.chesslan.domain.model.DomainEnums.PromotionPiece;
 import com.chesslan.domain.model.DomainEnums.TerminationReason;
+import com.chesslan.domain.model.DomainEnums.TimeControlCategory;
+import com.chesslan.domain.model.TimeControl;
 
 import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Explicit JSON payload DTOs for v1 protocol (no Java native serialization).
+ * Explicit JSON payload DTOs for v2 protocol (no Java native serialization).
  */
 public final class ProtocolPayloads {
 
@@ -18,6 +20,29 @@ public final class ProtocolPayloads {
     }
 
     public record WireParticipant(UUID playerId, String displayName) {
+    }
+
+    public record WireTimeControl(
+            TimeControlCategory category,
+            int initialTimeSeconds,
+            int incrementSeconds,
+            String label
+    ) {
+        public static WireTimeControl fromDomain(TimeControl tc) {
+            TimeControl safe = tc != null ? tc : TimeControl.noClock();
+            return new WireTimeControl(
+                    safe.category(),
+                    safe.initialTimeSeconds(),
+                    safe.incrementSeconds(),
+                    safe.label());
+        }
+
+        public TimeControl toDomain() {
+            if (category == null) {
+                return TimeControl.noClock();
+            }
+            return new TimeControl(category, initialTimeSeconds, incrementSeconds, label);
+        }
     }
 
     public record HelloPayload(UUID playerId, String displayName, String clientAppVersion) {
@@ -29,7 +54,7 @@ public final class ProtocolPayloads {
             WireParticipant whitePlayer,
             WireParticipant blackPlayer,
             String initialFen,
-            String timeControl
+            WireTimeControl timeControl
     ) {
     }
 
@@ -55,7 +80,22 @@ public final class ProtocolPayloads {
             PromotionPiece promotion,
             String fenAfter,
             PieceColor sideToMove,
-            boolean isCheck
+            boolean isCheck,
+            long whiteRemainingMs,
+            long blackRemainingMs,
+            boolean whiteClockStarted,
+            boolean blackClockStarted
+    ) {
+    }
+
+    public record ClockSyncPayload(
+            UUID matchId,
+            long whiteRemainingMs,
+            long blackRemainingMs,
+            PieceColor runningColor,
+            boolean whiteClockStarted,
+            boolean blackClockStarted,
+            long seq
     ) {
     }
 
@@ -78,7 +118,9 @@ public final class ProtocolPayloads {
             PieceColor winnerColor,
             String pgnText,
             int moveCount,
-            Instant endedAt
+            Instant endedAt,
+            long whiteRemainingMs,
+            long blackRemainingMs
     ) {
     }
 
@@ -95,7 +137,7 @@ public final class ProtocolPayloads {
             String matchName,
             String hostName,
             ColorPreference hostColorPreference,
-            String timeControl,
+            WireTimeControl timeControl,
             String advertisedIp,
             int tcpPort
     ) {

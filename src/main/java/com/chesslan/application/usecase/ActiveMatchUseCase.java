@@ -5,6 +5,7 @@ import com.chesslan.application.port.MatchClientTransportPort.ClientEventListene
 import com.chesslan.application.port.MatchHostTransportPort;
 import com.chesslan.application.port.MatchHostTransportPort.HostEventListener;
 import com.chesslan.application.port.TransportSignals.*;
+import com.chesslan.domain.model.ChessClock.ClockSnapshot;
 import com.chesslan.domain.model.DomainEnums.PieceColor;
 import com.chesslan.domain.model.DomainEnums.PromotionPiece;
 import com.chesslan.domain.model.DomainEnums.SessionStatus;
@@ -20,7 +21,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.LongSupplier;
 
 /**
  * Coordinates an active multiplayer chess session for either Host (authoritative) or Client (projected).
@@ -28,8 +33,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class ActiveMatchUseCase {
 
+    private static final long HOST_CLOCK_TICK_MS = 100L;
+    private static final int CLOCK_SYNC_EVERY_TICKS = 10;
+
     public interface SessionUiObserver {
         void onStateUpdated(GameSession session);
+
+        default void onClockUpdated(ClockSnapshot snapshot) {
+        }
 
         void onMoveRejected(String reason);
 
@@ -48,12 +59,16 @@ public final class ActiveMatchUseCase {
     private final JoinMatchUseCase joinMatchUseCase;
     private final MatchClientTransportPort clientTransport;
     private final HistoryUseCase historyUseCase;
+    private final LongSupplier nanoTimeSource;
 
     private GameSession session;
     private PairedMatchContext context;
     private SessionUiObserver uiObserver;
     private ExecutorService hostSerialExecutor;
+    private ScheduledExecutorService hostClockTicker;
     private final AtomicBoolean endedPersisted = new AtomicBoolean(false);
+    private final AtomicLong clockSyncSeq = new AtomicLong(0L);
+    private long tickCounter;
 
     public ActiveMatchUseCase(
             ChessEnginePort chessEngine,
@@ -63,12 +78,26 @@ public final class ActiveMatchUseCase {
             MatchClientTransportPort clientTransport,
             HistoryUseCase historyUseCase
     ) {
+        this(chessEngine, hostMatchUseCase, hostTransport, joinMatchUseCase,
+                clientTransport, historyUseCase, System::nanoTime);
+    }
+
+    public ActiveMatchUseCase(
+            ChessEnginePort chessEngine,
+            HostMatchUseCase hostMatchUseCase,
+            MatchHostTransportPort hostTransport,
+            JoinMatchUseCase joinMatchUseCase,
+            MatchClientTransportPort clientTransport,
+            HistoryUseCase historyUseCase,
+            LongSupplier nanoTimeSource
+    ) {
         this.chessEngine = Objects.requireNonNull(chessEngine);
         this.hostMatchUseCase = Objects.requireNonNull(hostMatchUseCase);
         this.hostTransport = Objects.requireNonNull(hostTransport);
         this.joinMatchUseCase = Objects.requireNonNull(joinMatchUseCase);
         this.clientTransport = Objects.requireNonNull(clientTransport);
         this.historyUseCase = Objects.requireNonNull(historyUseCase);
+        this.nanoTimeSource = Objects.requireNonNull(nanoTimeSource);
     }
 
     public void startSession(PairedMatchContext context, SessionUiObserver observer) {
@@ -76,6 +105,8 @@ public final class ActiveMatchUseCase {
         this.context = Objects.requireNonNull(context);
         this.uiObserver = Objects.requireNonNull(observer);
         this.endedPersisted.set(false);
+        this.clockSyncSeq.set(0L);
+        this.tickCounter = 0L;
         this.session = new GameSession(
                 context.matchId(),
                 context.matchName(),
@@ -83,7 +114,9 @@ public final class ActiveMatchUseCase {
                 context.blackPlayer(),
                 context.initialFen(),
                 Instant.now(),
-                chessEngine
+                chessEngine,
+                context.timeControl(),
+                nanoTimeSource
         );
 
         if (context.hostRole()) {
@@ -93,12 +126,16 @@ public final class ActiveMatchUseCase {
                 return t;
             });
             hostMatchUseCase.attachSessionDelegate(new HostInboundBridge());
+            if (context.timeControl().isTimed()) {
+                startHostClockTicker();
+            }
         } else {
             joinMatchUseCase.attachSessionDelegate(new ClientInboundBridge());
         }
 
         uiObserver.onConnectionStatusChanged(true, "Conectado");
         uiObserver.onStateUpdated(session);
+        uiObserver.onClockUpdated(session.clockSnapshot());
     }
 
     public List<LegalMoveOption> legalMovesForLocalSquare(String fromSquare) {
@@ -179,6 +216,7 @@ public final class ActiveMatchUseCase {
     }
 
     public void closeSession() {
+        stopHostClockTicker();
         if (context != null) {
             if (context.hostRole()) {
                 hostMatchUseCase.cancelLobby();
@@ -192,6 +230,56 @@ public final class ActiveMatchUseCase {
         }
         session = null;
         context = null;
+    }
+
+    private void startHostClockTicker() {
+        stopHostClockTicker();
+        this.hostClockTicker = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "chesslan-host-clock-ticker");
+            t.setDaemon(true);
+            return t;
+        });
+        this.hostClockTicker.scheduleAtFixedRate(() -> {
+            ExecutorService exec = hostSerialExecutor;
+            if (exec != null && !exec.isShutdown()) {
+                exec.execute(this::onHostClockTick);
+            }
+        }, HOST_CLOCK_TICK_MS, HOST_CLOCK_TICK_MS, TimeUnit.MILLISECONDS);
+    }
+
+    private void stopHostClockTicker() {
+        if (hostClockTicker != null) {
+            hostClockTicker.shutdownNow();
+            hostClockTicker = null;
+        }
+    }
+
+    private void onHostClockTick() {
+        if (session == null || session.status() != SessionStatus.IN_PROGRESS) {
+            stopHostClockTicker();
+            return;
+        }
+        GameOutcome timeoutOutcome = session.checkClockTimeout();
+        ClockSnapshot snap = session.clockSnapshot();
+        uiObserver.onClockUpdated(snap);
+
+        if (timeoutOutcome != null) {
+            concludeAndPersistOnHost(timeoutOutcome, describeOutcome(timeoutOutcome));
+            return;
+        }
+
+        tickCounter++;
+        if (snap.runningColor() != null && (tickCounter % CLOCK_SYNC_EVERY_TICKS == 0)) {
+            hostTransport.sendClockSync(new ClockSyncPacket(
+                    session.matchId(),
+                    snap.whiteRemainingMs(),
+                    snap.blackRemainingMs(),
+                    snap.runningColor(),
+                    snap.whiteClockStarted(),
+                    snap.blackClockStarted(),
+                    clockSyncSeq.incrementAndGet()
+            ));
+        }
     }
 
     private void processAuthoritativeMove(
@@ -212,11 +300,16 @@ public final class ActiveMatchUseCase {
             } else {
                 uiObserver.onMoveRejected(outcome.errorMessage());
             }
+            if (outcome.gameOutcome() != null) {
+                uiObserver.onClockUpdated(session.clockSnapshot());
+                concludeAndPersistOnHost(outcome.gameOutcome(), describeOutcome(outcome.gameOutcome()));
+            }
             return;
         }
 
         MoveRecord move = outcome.moveRecord();
         ChessPositionState nextState = outcome.nextState();
+        ClockSnapshot snap = session.clockSnapshot();
         hostTransport.sendMoveAccepted(new MoveAcceptedPacket(
                 session.matchId(),
                 move.plyIndex(),
@@ -227,9 +320,14 @@ public final class ActiveMatchUseCase {
                 move.promotionPiece(),
                 move.fenAfter(),
                 nextState.sideToMove(),
-                nextState.inCheck()
+                nextState.inCheck(),
+                snap.whiteRemainingMs(),
+                snap.blackRemainingMs(),
+                snap.whiteClockStarted(),
+                snap.blackClockStarted()
         ));
         uiObserver.onStateUpdated(session);
+        uiObserver.onClockUpdated(snap);
 
         if (outcome.gameOutcome() != null) {
             concludeAndPersistOnHost(outcome.gameOutcome(), describeOutcome(outcome.gameOutcome()));
@@ -290,13 +388,17 @@ public final class ActiveMatchUseCase {
         if (session == null || session.status() != SessionStatus.IN_PROGRESS) {
             return;
         }
+        stopHostClockTicker();
         uiObserver.onConnectionStatusChanged(false, "Desconectado");
         GameOutcome outcome = session.finishByDisconnect(context.localColor());
         persistOnce(null);
+        uiObserver.onClockUpdated(session.clockSnapshot());
         uiObserver.onMatchEnded(session, outcome, "Oponente desconectou: " + reason);
     }
 
     private void concludeAndPersistOnHost(GameOutcome outcome, String bannerMessage) {
+        stopHostClockTicker();
+        ClockSnapshot snap = session.clockSnapshot();
         String pgn = session.buildPgn();
         hostTransport.sendGameEnded(new GameEndedPacket(
                 session.matchId(),
@@ -305,9 +407,12 @@ public final class ActiveMatchUseCase {
                 outcome.winnerColor(),
                 pgn,
                 session.moveCount(),
-                session.endedAt()
+                session.endedAt(),
+                snap.whiteRemainingMs(),
+                snap.blackRemainingMs()
         ));
         persistOnce(pgn);
+        uiObserver.onClockUpdated(snap);
         uiObserver.onMatchEnded(session, outcome, bannerMessage);
     }
 
@@ -332,6 +437,8 @@ public final class ActiveMatchUseCase {
             case MUTUAL_AGREEMENT -> "Acordo mútuo";
             case RESIGNATION -> "Abandono";
             case DISCONNECT_TIMEOUT -> "Abandonada por desconexão";
+            case TIME_OUT -> "Tempo esgotado";
+            case TIME_OUT_INSUFFICIENT_MATERIAL -> "Tempo esgotado (material insuficiente)";
         };
         return resultLabel + " — " + reasonLabel;
     }
@@ -402,8 +509,29 @@ public final class ActiveMatchUseCase {
                     p.promotion(), p.fenAfter(), p.isCheck(), Instant.now()
             );
             ChessPositionState state = chessEngine.loadFromFen(p.fenAfter());
-            session.applyConfirmedRemoteMove(move, state);
+            session.applyConfirmedRemoteMove(
+                    move,
+                    state,
+                    p.whiteRemainingMs(),
+                    p.blackRemainingMs(),
+                    p.whiteClockStarted(),
+                    p.blackClockStarted()
+            );
             uiObserver.onStateUpdated(session);
+            uiObserver.onClockUpdated(session.clockSnapshot());
+        }
+
+        @Override
+        public void onClockSync(ClockSyncPacket p) {
+            if (session == null) return;
+            session.applyAuthoritativeClockSync(
+                    p.whiteRemainingMs(),
+                    p.blackRemainingMs(),
+                    p.runningColor(),
+                    p.whiteClockStarted(),
+                    p.blackClockStarted()
+            );
+            uiObserver.onClockUpdated(session.clockSnapshot());
         }
 
         @Override
@@ -433,8 +561,9 @@ public final class ActiveMatchUseCase {
         public void onGameEnded(GameEndedPacket ended) {
             if (session == null) return;
             GameOutcome outcome = new GameOutcome(ended.result(), ended.terminationReason(), ended.winnerColor());
-            session.applyConfirmedEnd(outcome, ended.endedAt());
+            session.applyConfirmedEnd(outcome, ended.endedAt(), ended.whiteRemainingMs(), ended.blackRemainingMs());
             persistOnce(ended.pgnText());
+            uiObserver.onClockUpdated(session.clockSnapshot());
             uiObserver.onMatchEnded(session, outcome, describeOutcome(outcome));
         }
 

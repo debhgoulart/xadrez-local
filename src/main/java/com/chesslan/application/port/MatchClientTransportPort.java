@@ -26,6 +26,8 @@ public interface MatchClientTransportPort {
 
         void onMoveAccepted(MoveAcceptedPacket accepted);
 
+        void onClockSync(ClockSyncPacket clockSync);
+
         void onMoveRejected(MoveRejectedPacket rejected);
 
         void onDrawOffer(DrawOfferPacket offer);

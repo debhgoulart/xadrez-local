@@ -74,7 +74,8 @@ public final class JoinMatchUseCase {
                         localColor,
                         welcome.whitePlayer(),
                         welcome.blackPlayer(),
-                        welcome.initialFen()
+                        welcome.initialFen(),
+                        welcome.timeControl()
                 ));
             }
 
@@ -88,6 +89,14 @@ public final class JoinMatchUseCase {
                 ClientEventListener delegate = activeSessionDelegate;
                 if (delegate != null) {
                     delegate.onMoveAccepted(accepted);
+                }
+            }
+
+            @Override
+            public void onClockSync(ClockSyncPacket clockSync) {
+                ClientEventListener delegate = activeSessionDelegate;
+                if (delegate != null) {
+                    delegate.onClockSync(clockSync);
                 }
             }
 

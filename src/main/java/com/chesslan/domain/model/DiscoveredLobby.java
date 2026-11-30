@@ -14,7 +14,7 @@ public record DiscoveredLobby(
         String matchName,
         String hostName,
         ColorPreference hostColorPreference,
-        String timeControlLabel,
+        TimeControl timeControl,
         String hostIp,
         int tcpPort,
         Instant lastSeenAt
@@ -24,8 +24,12 @@ public record DiscoveredLobby(
         Objects.requireNonNull(matchName, "matchName must not be null");
         Objects.requireNonNull(hostName, "hostName must not be null");
         Objects.requireNonNull(hostColorPreference, "hostColorPreference must not be null");
-        Objects.requireNonNull(timeControlLabel, "timeControlLabel must not be null");
+        timeControl = timeControl != null ? timeControl : TimeControl.noClock();
         Objects.requireNonNull(hostIp, "hostIp must not be null");
         lastSeenAt = lastSeenAt != null ? lastSeenAt : Instant.now();
+    }
+
+    public String timeControlLabel() {
+        return timeControl.label();
     }
 }

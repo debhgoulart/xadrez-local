@@ -3,6 +3,7 @@ package com.chesslan.application.port;
 import com.chesslan.domain.model.DomainEnums.GameResult;
 import com.chesslan.domain.model.DomainEnums.PieceColor;
 import com.chesslan.domain.model.DomainEnums.TerminationReason;
+import com.chesslan.domain.model.TimeControl;
 
 import java.time.Instant;
 import java.util.List;
@@ -29,7 +30,11 @@ public interface MatchRepository {
             GameResult result,
             TerminationReason terminationReason,
             int moveCount,
-            Instant endedAt
+            Instant endedAt,
+            TimeControl timeControl
     ) {
+        public MatchSummary {
+            timeControl = timeControl != null ? timeControl : TimeControl.noClock();
+        }
     }
 }

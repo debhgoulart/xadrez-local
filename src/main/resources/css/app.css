@@ -258,3 +258,73 @@
     -fx-border-radius: 4px;
     -fx-background-radius: 4px;
 }
+
+.clock-box {
+    -fx-background-color: -cl-clock-idle-bg;
+    -fx-border-color: -cl-border-subtle;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 5px 12px;
+    -fx-min-width: 102px;
+    -fx-alignment: CENTER_RIGHT;
+}
+
+.clock-label {
+    -fx-font-family: "JetBrains Mono", "Consolas", "Noto Sans Mono", monospace;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cl-text-secondary;
+}
+
+.clock-active {
+    -fx-background-color: -cl-clock-active-bg;
+    -fx-border-color: -cl-clock-active-border;
+    -fx-border-width: 1.5px;
+}
+
+.clock-active .clock-label {
+    -fx-text-fill: -cl-text-primary;
+}
+
+.clock-low {
+    -fx-background-color: -cl-clock-low-bg;
+    -fx-border-color: -cl-danger;
+    -fx-border-width: 1.5px;
+}
+
+.clock-low .clock-label {
+    -fx-text-fill: -cl-clock-low-text;
+}
+
+.time-category-btn {
+    -fx-background-color: -cl-bg-elevated;
+    -fx-text-fill: -cl-text-secondary;
+    -fx-border-color: -cl-border-subtle;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 6px 12px;
+}
+
+.time-category-btn:selected {
+    -fx-background-color: -cl-accent-primary;
+    -fx-text-fill: -cl-accent-primary-text;
+    -fx-border-color: -cl-accent-primary;
+    -fx-font-weight: bold;
+}
+
+.time-preset-btn {
+    -fx-background-color: -cl-bg-elevated;
+    -fx-text-fill: -cl-text-primary;
+    -fx-border-color: -cl-border-subtle;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 6px 14px;
+}
+
+.time-preset-btn:selected {
+    -fx-background-color: -cl-clock-active-bg;
+    -fx-border-color: -cl-clock-active-border;
+    -fx-border-width: 1.5px;
+    -fx-font-weight: bold;
+}

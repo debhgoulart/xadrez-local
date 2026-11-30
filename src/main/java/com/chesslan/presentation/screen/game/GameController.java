@@ -31,6 +31,7 @@ public final class GameController {
     private final Runnable onOpenHistory;
 
     @FXML private Label matchTitleLabel;
+    @FXML private Label timeControlBadgeLabel;
     @FXML private Label connectionBadgeLabel;
     @FXML private Label turnStatusLabel;
     @FXML private PlayerBar opponentBar;
@@ -77,6 +78,7 @@ public final class GameController {
         moveListHostPane.getChildren().setAll(moveListPanel);
 
         matchTitleLabel.textProperty().bind(viewModel.matchTitleProperty());
+        timeControlBadgeLabel.textProperty().bind(viewModel.timeControlBadgeProperty());
         connectionBadgeLabel.textProperty().bind(viewModel.connectionStatusTextProperty());
         viewModel.connectedProperty().addListener((obs, oldV, isConn) -> {
             connectionBadgeLabel.getStyleClass().removeAll("badge-active", "badge-danger");
@@ -102,7 +104,27 @@ public final class GameController {
 
         navigator.setCloseConfirmationGuard(this::confirmExitIfActive);
 
+        viewModel.whiteDisplayMsProperty().addListener((obs, o, n) -> renderClocks());
+        viewModel.blackDisplayMsProperty().addListener((obs, o, n) -> renderClocks());
+        viewModel.runningClockColorProperty().addListener((obs, o, n) -> renderClocks());
+
         viewModel.start(this::renderSessionState);
+        renderClocks();
+    }
+
+    private void renderClocks() {
+        boolean timed = viewModel.context().timeControl().isTimed();
+        PieceColor localColor = viewModel.context().localColor();
+        PieceColor oppColor = localColor.opposite();
+        PieceColor running = viewModel.runningClockColorProperty().get();
+
+        long whiteMs = viewModel.whiteDisplayMsProperty().get();
+        long blackMs = viewModel.blackDisplayMsProperty().get();
+        long localMs = localColor == PieceColor.WHITE ? whiteMs : blackMs;
+        long oppMs = oppColor == PieceColor.WHITE ? whiteMs : blackMs;
+
+        opponentBar.configureClock(timed, oppMs, running == oppColor);
+        localPlayerBar.configureClock(timed, localMs, running == localColor);
     }
 
     private void renderSessionState(GameSession session) {

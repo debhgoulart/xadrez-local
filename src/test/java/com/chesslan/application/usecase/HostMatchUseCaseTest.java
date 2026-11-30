@@ -9,6 +9,7 @@ import com.chesslan.domain.model.DomainEnums.LobbyStatus;
 import com.chesslan.domain.model.MatchConfig;
 import com.chesslan.domain.model.MatchLobby;
 import com.chesslan.domain.model.NetworkAdapterInfo;
+import com.chesslan.domain.model.TimeControl;
 import com.chesslan.domain.rules.ChessEnginePort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,9 +45,9 @@ class HostMatchUseCaseTest {
     @Test
     void validatesMatchNameAndPortBounds() {
         assertThrows(IllegalArgumentException.class,
-                () -> new MatchConfig("   ", "Carlos", ColorPreference.WHITE, "Sem relógio", true, vpnAdapter, 44555));
+                () -> new MatchConfig("   ", "Carlos", ColorPreference.WHITE, TimeControl.noClock(), true, vpnAdapter, 44555));
         assertThrows(IllegalArgumentException.class,
-                () -> new MatchConfig("Sala", "Carlos", ColorPreference.WHITE, "Sem relógio", true, vpnAdapter, 80));
+                () -> new MatchConfig("Sala", "Carlos", ColorPreference.WHITE, TimeControl.noClock(), true, vpnAdapter, 80));
     }
 
     @Test
@@ -57,14 +58,17 @@ class HostMatchUseCaseTest {
         ));
         when(hostTransport.startServer(eq(44555), any())).thenReturn(44555);
 
-        MatchConfig config = new MatchConfig("Amistoso VPN", "Carlos", ColorPreference.RANDOM, "Sem relógio", true, vpnAdapter, 44555);
+        TimeControl blitz = TimeControl.blitz(3, 2);
+        MatchConfig config = new MatchConfig("Amistoso VPN", "Carlos", ColorPreference.RANDOM, blitz, true, vpnAdapter, 44555);
         MatchLobby lobby = useCase.createLobby(UUID.randomUUID(), config, ignored -> {});
 
         assertEquals(LobbyStatus.WAITING_FOR_PLAYER, lobby.status());
+        assertEquals(blitz, lobby.timeControl());
+        assertEquals("Blitz 3+2", lobby.timeControlLabel());
         assertEquals("26.10.20.30", lobby.advertisedIp());
         assertEquals("192.168.1.50", lobby.primaryLanIp());
         assertEquals(44555, lobby.tcpPort());
-        verify(discoveryPort).startAdvertising(any());
+        verify(discoveryPort).startAdvertising(argThat(adv -> blitz.equals(adv.timeControl())));
 
         useCase.cancelLobby();
         verify(discoveryPort, atLeastOnce()).stopAdvertising();

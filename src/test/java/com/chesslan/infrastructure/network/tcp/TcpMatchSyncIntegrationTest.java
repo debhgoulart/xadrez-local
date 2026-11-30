@@ -8,6 +8,7 @@ import com.chesslan.application.usecase.HistoryUseCase;
 import com.chesslan.application.usecase.HostMatchUseCase;
 import com.chesslan.application.usecase.JoinMatchUseCase;
 import com.chesslan.application.usecase.PairedMatchContext;
+import com.chesslan.domain.model.ChessClock.ClockSnapshot;
 import com.chesslan.domain.model.DomainEnums.AdapterKind;
 import com.chesslan.domain.model.DomainEnums.ColorPreference;
 import com.chesslan.domain.model.DomainEnums.GameResult;
@@ -20,6 +21,7 @@ import com.chesslan.domain.model.MatchConfig;
 import com.chesslan.domain.model.MatchLobby;
 import com.chesslan.domain.model.NetworkAdapterInfo;
 import com.chesslan.domain.model.PlayerProfile;
+import com.chesslan.domain.model.TimeControl;
 import com.chesslan.infrastructure.chess.ChessLibEngineAdapter;
 import com.chesslan.infrastructure.persistence.SqliteConnectionFactory;
 import com.chesslan.infrastructure.persistence.SqliteMatchRepository;
@@ -36,6 +38,7 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -78,7 +81,7 @@ class TcpMatchSyncIntegrationTest {
         SessionUiObserver hostObs = createObserver(moveStepLatch, endLatch, hostEndOutcome, expectedMoveUpdates);
         SessionUiObserver clientObs = createObserver(moveStepLatch, endLatch, clientEndOutcome, expectedMoveUpdates);
 
-        MatchConfig cfg = new MatchConfig("Mate Loopback", "HostW", ColorPreference.WHITE, "Sem relógio", false, adapter, 46661);
+        MatchConfig cfg = new MatchConfig("Mate Loopback", "HostW", ColorPreference.WHITE, TimeControl.noClock(), false, adapter, 46661);
         MatchLobby lobby = hostMatch.createLobby(UUID.randomUUID(), cfg, ctx -> {
             hostActive.startSession(ctx, hostObs);
             pairedLatch.countDown();
@@ -153,7 +156,7 @@ class TcpMatchSyncIntegrationTest {
         };
         SessionUiObserver clientObs = createObserver(moveStepLatch, new CountDownLatch(1), new AtomicReference<>(), new AtomicInteger());
 
-        MatchConfig cfg = new MatchConfig("Timeout Test", "HostW", ColorPreference.WHITE, "Sem relógio", false, adapter, 46662);
+        MatchConfig cfg = new MatchConfig("Timeout Test", "HostW", ColorPreference.WHITE, TimeControl.noClock(), false, adapter, 46662);
         MatchLobby lobby = hostMatch.createLobby(UUID.randomUUID(), cfg, ctx -> {
             hostActive.startSession(ctx, hostObs);
             pairedLatch.countDown();
@@ -178,6 +181,101 @@ class TcpMatchSyncIntegrationTest {
         assertTrue(hostDisconnectEndLatch.await(5, TimeUnit.SECONDS));
         assertEquals(TerminationReason.DISCONNECT_TIMEOUT, hostOutcome.get().terminationReason());
         assertEquals(1, hostDb.findAllOrderedByDateDesc().size());
+    }
+
+    @Test
+    void synchronizesClocksAndIncrementAndDetectsAuthoritativeTimeoutOverLoopback(@TempDir Path tempDir) throws Exception {
+        var hostDb = createRepo(tempDir.resolve("host3.db"));
+        var clientDb = createRepo(tempDir.resolve("client3.db"));
+        var engine = new ChessLibEngineAdapter();
+
+        var hostServer = new TcpHostServer(2_000, 10_000);
+        var clientConn = new TcpClientConnection(2_000, 10_000);
+        var discovery = Mockito.mock(DiscoveryPort.class);
+        var adapter = new NetworkAdapterInfo("lo", "Loopback", "127.0.0.1", "127.255.255.255", AdapterKind.OTHER);
+        NetworkInterfacePort nifPort = () -> List.of(adapter);
+
+        AtomicLong hostNanos = new AtomicLong(1_000_000_000L);
+        var hostMatch = new HostMatchUseCase(hostServer, discovery, nifPort, engine);
+        var joinMatch = new JoinMatchUseCase(clientConn, discovery);
+        hostActive = new ActiveMatchUseCase(engine, hostMatch, hostServer, joinMatch, clientConn,
+                new HistoryUseCase(hostDb), hostNanos::get);
+        clientActive = new ActiveMatchUseCase(engine, hostMatch, hostServer, joinMatch, clientConn,
+                new HistoryUseCase(clientDb));
+
+        CountDownLatch pairedLatch = new CountDownLatch(2);
+        CountDownLatch endLatch = new CountDownLatch(2);
+        CountDownLatch periodicClockSyncLatch = new CountDownLatch(1);
+        AtomicReference<CountDownLatch> moveStepLatch = new AtomicReference<>(new CountDownLatch(2));
+        AtomicReference<ClockSnapshot> clientLatestClock = new AtomicReference<>();
+        AtomicReference<GameOutcome> hostEndOutcome = new AtomicReference<>();
+        AtomicReference<GameOutcome> clientEndOutcome = new AtomicReference<>();
+
+        SessionUiObserver hostObs = createObserver(moveStepLatch, endLatch, hostEndOutcome, new AtomicInteger());
+        SessionUiObserver clientObs = new SessionUiObserver() {
+            @Override public void onStateUpdated(GameSession session) {
+                if (session.moveCount() > 0) moveStepLatch.get().countDown();
+            }
+            @Override public void onClockUpdated(ClockSnapshot snapshot) {
+                clientLatestClock.set(snapshot);
+                if (snapshot.whiteClockStarted()
+                        && snapshot.runningColor() == PieceColor.WHITE
+                        && snapshot.whiteRemainingMs() <= 58_000L) {
+                    periodicClockSyncLatch.countDown();
+                }
+            }
+            @Override public void onMoveRejected(String reason) { fail("Unexpected rejection: " + reason); }
+            @Override public void onDrawOfferReceived(PieceColor offeredBy) {}
+            @Override public void onDrawDeclined() {}
+            @Override public void onMatchEnded(GameSession session, GameOutcome outcome, String banner) {
+                clientEndOutcome.set(outcome);
+                endLatch.countDown();
+            }
+            @Override public void onConnectionStatusChanged(boolean connected, String msg) {}
+        };
+
+        TimeControl bullet1Plus2 = TimeControl.bullet(1, 2);
+        MatchConfig cfg = new MatchConfig("Relógio Loopback", "HostW", ColorPreference.WHITE, bullet1Plus2, false, adapter, 46663);
+        MatchLobby lobby = hostMatch.createLobby(UUID.randomUUID(), cfg, ctx -> {
+            hostActive.startSession(ctx, hostObs);
+            pairedLatch.countDown();
+        });
+
+        PlayerProfile clientProfile = new PlayerProfile(UUID.randomUUID(), "ClientB", ThemeMode.DARK, true, null, Instant.now());
+        joinMatch.joinMatch("127.0.0.1", lobby.tcpPort(), clientProfile, ctx -> {
+            clientActive.startSession(ctx, clientObs);
+            pairedLatch.countDown();
+        }, err -> fail("Join failed: " + err));
+
+        assertTrue(pairedLatch.await(5, TimeUnit.SECONDS));
+
+        // 1. e4: White does not get increment on ply 1, Black clock starts
+        playAndMeasure(hostActive, "e2", "e4", moveStepLatch);
+
+        // Client thinks 4s, plays 1...e5 -> Black deducts 4000ms + gets 2000ms increment = 58_000ms
+        hostNanos.addAndGet(4_000_000_000L);
+        playAndMeasure(clientActive, "e7", "e5", moveStepLatch);
+
+        ClockSnapshot afterPly2 = clientLatestClock.get();
+        assertNotNull(afterPly2);
+        assertEquals(60_000L, afterPly2.whiteRemainingMs());
+        assertEquals(58_000L, afterPly2.blackRemainingMs());
+        assertEquals(PieceColor.WHITE, afterPly2.runningColor());
+
+        // Advance host clock 2s and verify periodic CLOCK_SYNC delivers <= 58_000ms to client
+        hostNanos.addAndGet(2_000_000_000L);
+        assertTrue(periodicClockSyncLatch.await(3, TimeUnit.SECONDS), "Periodic CLOCK_SYNC did not arrive");
+
+        // Advance host clock past remaining White time -> host 100ms ticker flags TIME_OUT
+        hostNanos.addAndGet(60_000_000_000L);
+        assertTrue(endLatch.await(5, TimeUnit.SECONDS), "Authoritative host timeout did not conclude match");
+        assertEquals(GameResult.BLACK_WIN, hostEndOutcome.get().result());
+        assertEquals(TerminationReason.TIME_OUT, hostEndOutcome.get().terminationReason());
+        assertEquals(hostEndOutcome.get(), clientEndOutcome.get());
+
+        // Verify TimeControl persisted cleanly
+        assertEquals(bullet1Plus2, hostDb.findAllOrderedByDateDesc().getFirst().timeControl());
+        assertEquals(bullet1Plus2, clientDb.findAllOrderedByDateDesc().getFirst().timeControl());
     }
 
     private void playAndMeasure(ActiveMatchUseCase actor, String from, String to, AtomicReference<CountDownLatch> latchRef) throws InterruptedException {

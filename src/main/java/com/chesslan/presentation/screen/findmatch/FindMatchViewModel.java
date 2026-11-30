@@ -104,9 +104,10 @@ public final class FindMatchViewModel {
             case BLACK -> "Você joga de Brancas";
             case RANDOM -> "Cor aleatória";
         };
-        return "%s  •  Anfitrião: %s  •  %s  •  %s:%d".formatted(
+        return "%s  •  Anfitrião: %s  •  %s  •  %s  •  %s:%d".formatted(
                 lobby.matchName(),
                 lobby.hostName(),
+                lobby.timeControlLabel(),
                 availableColor,
                 lobby.hostIp(),
                 lobby.tcpPort()

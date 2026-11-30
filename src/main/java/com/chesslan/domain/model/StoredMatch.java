@@ -25,8 +25,29 @@ public record StoredMatch(
         int moveCount,
         Instant startedAt,
         Instant endedAt,
-        List<MoveRecord> moves
+        List<MoveRecord> moves,
+        TimeControl timeControl
 ) {
+    public StoredMatch(
+            UUID matchId,
+            String matchName,
+            PieceColor localPlayerColor,
+            String whitePlayerName,
+            String blackPlayerName,
+            GameResult result,
+            TerminationReason terminationReason,
+            String initialFen,
+            String pgnText,
+            int moveCount,
+            Instant startedAt,
+            Instant endedAt,
+            List<MoveRecord> moves
+    ) {
+        this(matchId, matchName, localPlayerColor, whitePlayerName, blackPlayerName,
+                result, terminationReason, initialFen, pgnText, moveCount, startedAt, endedAt,
+                moves, TimeControl.noClock());
+    }
+
     public StoredMatch {
         Objects.requireNonNull(matchId, "matchId must not be null");
         Objects.requireNonNull(matchName, "matchName must not be null");
@@ -40,6 +61,7 @@ public record StoredMatch(
         Objects.requireNonNull(startedAt, "startedAt must not be null");
         Objects.requireNonNull(endedAt, "endedAt must not be null");
         moves = List.copyOf(Objects.requireNonNull(moves, "moves must not be null"));
+        timeControl = timeControl != null ? timeControl : TimeControl.noClock();
         if (moves.isEmpty() || moveCount < 1) {
             throw new IllegalArgumentException("StoredMatch requires at least 1 move");
         }

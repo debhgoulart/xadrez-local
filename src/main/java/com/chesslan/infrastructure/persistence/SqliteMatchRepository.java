@@ -5,8 +5,10 @@ import com.chesslan.domain.model.DomainEnums.GameResult;
 import com.chesslan.domain.model.DomainEnums.PieceColor;
 import com.chesslan.domain.model.DomainEnums.PromotionPiece;
 import com.chesslan.domain.model.DomainEnums.TerminationReason;
+import com.chesslan.domain.model.DomainEnums.TimeControlCategory;
 import com.chesslan.domain.model.MoveRecord;
 import com.chesslan.domain.model.StoredMatch;
+import com.chesslan.domain.model.TimeControl;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -37,8 +39,9 @@ public final class SqliteMatchRepository implements MatchRepository {
                 INSERT OR IGNORE INTO matches (
                     match_id, match_name, local_player_color, white_player_name, black_player_name,
                     result, termination_reason, initial_fen, pgn_text, move_count,
-                    started_at, ended_at, saved_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    started_at, ended_at, saved_at,
+                    time_control_category, initial_time_seconds, increment_seconds, time_control_label
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         String insertMoveSql = """
                 INSERT OR IGNORE INTO match_moves (
@@ -65,6 +68,10 @@ public final class SqliteMatchRepository implements MatchRepository {
                     ps.setString(11, match.startedAt().toString());
                     ps.setString(12, match.endedAt().toString());
                     ps.setString(13, Instant.now().toString());
+                    ps.setString(14, match.timeControl().category().name());
+                    ps.setInt(15, match.timeControl().initialTimeSeconds());
+                    ps.setInt(16, match.timeControl().incrementSeconds());
+                    ps.setString(17, match.timeControl().label());
                     inserted = ps.executeUpdate();
                 }
 
@@ -102,7 +109,8 @@ public final class SqliteMatchRepository implements MatchRepository {
     public List<MatchSummary> findAllOrderedByDateDesc() {
         String sql = """
                 SELECT match_id, match_name, local_player_color, white_player_name, black_player_name,
-                       result, termination_reason, move_count, ended_at
+                       result, termination_reason, move_count, ended_at,
+                       time_control_category, initial_time_seconds, increment_seconds, time_control_label
                 FROM matches
                 ORDER BY ended_at DESC
                 """;
@@ -120,7 +128,8 @@ public final class SqliteMatchRepository implements MatchRepository {
                         GameResult.fromPgnNotation(rs.getString("result")),
                         TerminationReason.valueOf(rs.getString("termination_reason")),
                         rs.getInt("move_count"),
-                        Instant.parse(rs.getString("ended_at"))
+                        Instant.parse(rs.getString("ended_at")),
+                        readTimeControl(rs)
                 ));
             }
             return list;
@@ -134,7 +143,8 @@ public final class SqliteMatchRepository implements MatchRepository {
         Objects.requireNonNull(matchId, "matchId must not be null");
         String matchSql = """
                 SELECT match_id, match_name, local_player_color, white_player_name, black_player_name,
-                       result, termination_reason, initial_fen, pgn_text, move_count, started_at, ended_at
+                       result, termination_reason, initial_fen, pgn_text, move_count, started_at, ended_at,
+                       time_control_category, initial_time_seconds, increment_seconds, time_control_label
                 FROM matches
                 WHERE match_id = ?
                 """;
@@ -184,11 +194,28 @@ public final class SqliteMatchRepository implements MatchRepository {
                         rs.getInt("move_count"),
                         Instant.parse(rs.getString("started_at")),
                         Instant.parse(rs.getString("ended_at")),
-                        moves
+                        moves,
+                        readTimeControl(rs)
                 ));
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to load match " + matchId, e);
+        }
+    }
+
+    private static TimeControl readTimeControl(ResultSet rs) throws SQLException {
+        String categoryRaw = rs.getString("time_control_category");
+        if (categoryRaw == null || categoryRaw.isBlank()) {
+            return TimeControl.noClock();
+        }
+        try {
+            TimeControlCategory category = TimeControlCategory.valueOf(categoryRaw);
+            int initialSeconds = rs.getInt("initial_time_seconds");
+            int incrementSeconds = rs.getInt("increment_seconds");
+            String label = rs.getString("time_control_label");
+            return new TimeControl(category, initialSeconds, incrementSeconds, label);
+        } catch (IllegalArgumentException e) {
+            return TimeControl.noClock();
         }
     }
 }

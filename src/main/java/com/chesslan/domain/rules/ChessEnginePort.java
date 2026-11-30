@@ -35,5 +35,7 @@ public interface ChessEnginePort {
 
     PieceColor sideToMove(String fen);
 
+    boolean hasSufficientMatingMaterial(String fen, PieceColor side);
+
     String buildPgn(PgnMetadata metadata, List<MoveRecord> moves);
 }

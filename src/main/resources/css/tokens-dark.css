@@ -25,4 +25,9 @@
     -cl-status-online: #2E9E6B;
     -cl-status-waiting: #E09F3E;
     -cl-status-offline: #D9534F;
+    -cl-clock-idle-bg: #22272E;
+    -cl-clock-active-bg: #1F352B;
+    -cl-clock-active-border: #2E9E6B;
+    -cl-clock-low-bg: #442326;
+    -cl-clock-low-text: #FF8A85;
 }

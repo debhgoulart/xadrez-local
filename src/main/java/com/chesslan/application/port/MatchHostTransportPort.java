@@ -13,6 +13,8 @@ public interface MatchHostTransportPort {
 
     void sendMoveAccepted(MoveAcceptedPacket packet);
 
+    void sendClockSync(ClockSyncPacket packet);
+
     void sendMoveRejected(MoveRejectedPacket packet);
 
     void sendDrawOffer(DrawOfferPacket packet);

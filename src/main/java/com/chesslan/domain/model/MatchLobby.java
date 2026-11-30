@@ -15,7 +15,7 @@ public record MatchLobby(
         UUID hostPlayerId,
         String hostDisplayName,
         ColorPreference colorPreference,
-        String timeControlLabel,
+        TimeControl timeControl,
         boolean discoverableOnLan,
         String advertisedIp,
         String primaryLanIp,
@@ -28,15 +28,19 @@ public record MatchLobby(
         Objects.requireNonNull(hostPlayerId, "hostPlayerId must not be null");
         Objects.requireNonNull(hostDisplayName, "hostDisplayName must not be null");
         Objects.requireNonNull(colorPreference, "colorPreference must not be null");
-        Objects.requireNonNull(timeControlLabel, "timeControlLabel must not be null");
+        timeControl = timeControl != null ? timeControl : TimeControl.noClock();
         Objects.requireNonNull(advertisedIp, "advertisedIp must not be null");
         Objects.requireNonNull(status, "status must not be null");
+    }
+
+    public String timeControlLabel() {
+        return timeControl.label();
     }
 
     public MatchLobby withStatus(LobbyStatus newStatus) {
         return new MatchLobby(
                 lobbyId, matchName, hostPlayerId, hostDisplayName, colorPreference,
-                timeControlLabel, discoverableOnLan, advertisedIp, primaryLanIp, tcpPort, newStatus
+                timeControl, discoverableOnLan, advertisedIp, primaryLanIp, tcpPort, newStatus
         );
     }
 }

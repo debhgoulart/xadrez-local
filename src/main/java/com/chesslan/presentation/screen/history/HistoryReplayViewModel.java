@@ -60,8 +60,9 @@ public final class HistoryReplayViewModel {
         historyUseCase.loadMatchForReplay(summary.matchId()).ifPresent(match -> {
             loadedMatch.set(match);
             headerTitle.set(match.whitePlayerName() + " (Brancas) vs " + match.blackPlayerName() + " (Pretas)");
-            headerMeta.set("%s  •  Resultado: %s  •  %s  •  %s".formatted(
+            headerMeta.set("%s  •  %s  •  Resultado: %s  •  %s  •  %s".formatted(
                     match.matchName(),
+                    match.timeControl().label(),
                     match.result().pgnNotation(),
                     translateTermination(match.terminationReason().name()),
                     DATE_FORMAT.format(match.endedAt())
@@ -132,10 +133,11 @@ public final class HistoryReplayViewModel {
     }
 
     public static String formatSummaryLine(MatchSummary s) {
-        return "%s  •  %s vs %s  •  %s  (%d lances)".formatted(
+        return "%s  •  %s vs %s  •  %s  •  %s  (%d lances)".formatted(
                 DATE_FORMAT.format(s.endedAt()),
                 s.whitePlayerName(),
                 s.blackPlayerName(),
+                s.timeControl().label(),
                 s.result().pgnNotation(),
                 s.moveCount()
         );
@@ -151,6 +153,8 @@ public final class HistoryReplayViewModel {
             case "MUTUAL_AGREEMENT" -> "Acordo mútuo";
             case "RESIGNATION" -> "Abandono";
             case "DISCONNECT_TIMEOUT" -> "Desconexão";
+            case "TIME_OUT" -> "Tempo esgotado";
+            case "TIME_OUT_INSUFFICIENT_MATERIAL" -> "Tempo esgotado (material insuficiente)";
             default -> reason;
         };
     }

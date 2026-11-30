@@ -20,8 +20,10 @@ import java.util.Objects;
 public final class SqliteSchemaMigrator {
 
     private static final Logger log = LoggerFactory.getLogger(SqliteSchemaMigrator.class);
-    private static final int LATEST_VERSION = 1;
-    private static final String V1_RESOURCE = "/db/migrations/V1__init.sql";
+    private static final String[] MIGRATION_RESOURCES = {
+            "/db/migrations/V1__init.sql",
+            "/db/migrations/V2__time_control.sql"
+    };
 
     private final SqliteConnectionFactory connectionFactory;
 
@@ -34,10 +36,13 @@ public final class SqliteSchemaMigrator {
             conn.setAutoCommit(false);
             try {
                 ensureMigrationTable(conn);
-                if (!isVersionApplied(conn, LATEST_VERSION)) {
-                    applySqlScript(conn, V1_RESOURCE);
-                    recordVersion(conn, LATEST_VERSION);
-                    log.info("Applied SQLite migration V{}", LATEST_VERSION);
+                for (int i = 0; i < MIGRATION_RESOURCES.length; i++) {
+                    int version = i + 1;
+                    if (!isVersionApplied(conn, version)) {
+                        applySqlScript(conn, MIGRATION_RESOURCES[i]);
+                        recordVersion(conn, version);
+                        log.info("Applied SQLite migration V{}", version);
+                    }
                 }
                 conn.commit();
             } catch (Exception e) {

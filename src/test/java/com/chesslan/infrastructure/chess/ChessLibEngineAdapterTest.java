@@ -5,6 +5,7 @@ import com.chesslan.domain.model.DomainEnums.PieceColor;
 import com.chesslan.domain.model.DomainEnums.PromotionPiece;
 import com.chesslan.domain.model.DomainEnums.TerminationReason;
 import com.chesslan.domain.model.MoveRecord;
+import com.chesslan.domain.model.TimeControl;
 import com.chesslan.domain.rules.ChessEnginePort;
 import com.chesslan.domain.rules.ChessPositionState;
 import com.chesslan.domain.rules.LegalMoveOption;
@@ -179,6 +180,40 @@ class ChessLibEngineAdapterTest {
         assertTrue(pgn.contains("[White \"Alice\"]"));
         assertTrue(pgn.contains("[Black \"Bob\"]"));
         assertTrue(pgn.contains("[Result \"1-0\"]"));
+        assertTrue(pgn.contains("[TimeControl \"-\"]"));
+        assertTrue(pgn.contains("[Termination \"normal\"]"));
         assertTrue(pgn.contains("1. e4 e5 2. Nf3 1-0"));
+
+        PgnMetadata blitzMeta = new PgnMetadata(
+                "Partida Blitz",
+                "ChessLAN",
+                Instant.parse("2026-11-29T20:00:00Z"),
+                "Alice",
+                "Bob",
+                GameResult.WHITE_WIN,
+                TerminationReason.TIME_OUT,
+                ChessEnginePort.STANDARD_INITIAL_FEN,
+                TimeControl.blitz(3, 2)
+        );
+        String blitzPgn = engine.buildPgn(blitzMeta, moves);
+        assertTrue(blitzPgn.contains("[TimeControl \"180+2\"]"));
+        assertTrue(blitzPgn.contains("[Termination \"time forfeit\"]"));
+    }
+
+    @Test
+    void checksSingleSideFideMatingMaterialAccurately() {
+        // Bare King vs King+Queen
+        String kVsKq = "4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1";
+        assertFalse(engine.hasSufficientMatingMaterial(kVsKq, PieceColor.BLACK));
+        assertTrue(engine.hasSufficientMatingMaterial(kVsKq, PieceColor.WHITE));
+
+        // K+B vs K and K+N vs K -> false
+        assertFalse(engine.hasSufficientMatingMaterial("4k3/8/8/8/8/8/3B4/4K3 w - - 0 1", PieceColor.WHITE));
+        assertFalse(engine.hasSufficientMatingMaterial("4k3/8/8/8/8/8/3N4/4K3 w - - 0 1", PieceColor.WHITE));
+
+        // K+P, K+R, K+B+N -> true
+        assertTrue(engine.hasSufficientMatingMaterial("4k3/8/8/8/8/8/3P4/4K3 w - - 0 1", PieceColor.WHITE));
+        assertTrue(engine.hasSufficientMatingMaterial("4k3/8/8/8/8/8/3R4/4K3 w - - 0 1", PieceColor.WHITE));
+        assertTrue(engine.hasSufficientMatingMaterial("4k3/8/8/8/8/8/2BN4/4K3 w - - 0 1", PieceColor.WHITE));
     }
 }

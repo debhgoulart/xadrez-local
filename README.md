@@ -6,12 +6,15 @@ Cada computador salva automaticamente sua própria cópia das partidas finalizad
 
 ---
 
-## O que o projeto faz (Fase 1 — MVP)
+## O que o projeto faz (Fase 1 + Fase 2.1)
 
 - **Perfil local persistente**: salva seu nome de jogador e preferências fora da pasta de instalação.
 - **Hospedar partida (Host)**:
-  - Escolha o nome da sala, cor (**Brancas**, **Pretas** ou **Aleatória**) e a interface de rede (Wi-Fi, Ethernet ou adaptador VPN como Radmin VPN).
+  - Escolha o nome da sala, cor (**Brancas**, **Pretas** ou **Aleatória**), controle de tempo (**Sem relógio**, **Bullet**, **Blitz**, **Rapid**, **Clássico** ou **Personalizado** `1–180 min` + `0–60 s`) e a interface de rede (Wi-Fi, Ethernet ou adaptador VPN como Radmin VPN).
   - Exibe `IP:Porta` pronto para copiar e anuncia a sala automaticamente na rede local.
+- **Relógio autoritativo sincronizado (Fase 2.1)**:
+  - O anfitrião é a autoridade oficial do tempo (com ativação após o 1º lance, incremento por lance, sincronização periódica e regra oficial FIDE para tempo esgotado vs. material insuficiente).
+  - Exibe décimos de segundo e destaque visual abaixo de `20s`.
 - **Entrar em partida (Cliente)**:
   - **Descoberta automática na LAN**: lista salas abertas na mesma rede em tempo real.
   - **Conexão direta por IP e Porta**: funciona mesmo quando o broadcast estiver bloqueado ou através de túneis VPN (ex.: Radmin VPN `26.x.x.x:44555`).

@@ -97,6 +97,15 @@ public final class DomainEnums {
         }
     }
 
+    public enum TimeControlCategory {
+        NO_CLOCK,
+        BULLET,
+        BLITZ,
+        RAPID,
+        CLASSICAL,
+        CUSTOM
+    }
+
     public enum TerminationReason {
         CHECKMATE,
         STALEMATE,
@@ -105,6 +114,8 @@ public final class DomainEnums {
         FIFTY_MOVE_RULE,
         MUTUAL_AGREEMENT,
         RESIGNATION,
-        DISCONNECT_TIMEOUT
+        DISCONNECT_TIMEOUT,
+        TIME_OUT,
+        TIME_OUT_INSUFFICIENT_MATERIAL
     }
 }

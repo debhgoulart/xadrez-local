@@ -5,6 +5,7 @@ import com.chesslan.domain.model.DomainEnums.PieceColor;
 import com.chesslan.domain.model.DomainEnums.PromotionPiece;
 import com.chesslan.domain.model.DomainEnums.TerminationReason;
 import com.chesslan.domain.model.ParticipantInfo;
+import com.chesslan.domain.model.TimeControl;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -26,7 +27,7 @@ public final class TransportSignals {
             ParticipantInfo whitePlayer,
             ParticipantInfo blackPlayer,
             String initialFen,
-            String timeControl
+            TimeControl timeControl
     ) {
     }
 
@@ -52,7 +53,22 @@ public final class TransportSignals {
             PromotionPiece promotion,
             String fenAfter,
             PieceColor sideToMove,
-            boolean isCheck
+            boolean isCheck,
+            long whiteRemainingMs,
+            long blackRemainingMs,
+            boolean whiteClockStarted,
+            boolean blackClockStarted
+    ) {
+    }
+
+    public record ClockSyncPacket(
+            UUID matchId,
+            long whiteRemainingMs,
+            long blackRemainingMs,
+            PieceColor runningColor,
+            boolean whiteClockStarted,
+            boolean blackClockStarted,
+            long seq
     ) {
     }
 
@@ -75,7 +91,9 @@ public final class TransportSignals {
             PieceColor winnerColor,
             String pgnText,
             int moveCount,
-            Instant endedAt
+            Instant endedAt,
+            long whiteRemainingMs,
+            long blackRemainingMs
     ) {
     }
 }

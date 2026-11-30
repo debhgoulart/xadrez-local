@@ -116,7 +116,7 @@ public final class TcpClientConnection implements MatchClientTransportPort {
                         new ParticipantInfo(welcome.whitePlayer().playerId(), welcome.whitePlayer().displayName()),
                         new ParticipantInfo(welcome.blackPlayer().playerId(), welcome.blackPlayer().displayName()),
                         welcome.initialFen(),
-                        welcome.timeControl()
+                        welcome.timeControl() != null ? welcome.timeControl().toDomain() : null
                 ));
 
                 readLoop(sock, in);
@@ -173,7 +173,17 @@ public final class TcpClientConnection implements MatchClientTransportPort {
                 MoveAcceptedPayload p = codec.unwrap(envelope, MoveAcceptedPayload.class);
                 listener.onMoveAccepted(new MoveAcceptedPacket(
                         p.matchId(), p.plyIndex(), p.from(), p.to(), p.uci(), p.san(),
-                        p.promotion(), p.fenAfter(), p.sideToMove(), p.isCheck()
+                        p.promotion(), p.fenAfter(), p.sideToMove(), p.isCheck(),
+                        p.whiteRemainingMs(), p.blackRemainingMs(),
+                        p.whiteClockStarted(), p.blackClockStarted()
+                ));
+            }
+            case CLOCK_SYNC -> {
+                ClockSyncPayload p = codec.unwrap(envelope, ClockSyncPayload.class);
+                validator.validateClockSync(p);
+                listener.onClockSync(new ClockSyncPacket(
+                        p.matchId(), p.whiteRemainingMs(), p.blackRemainingMs(),
+                        p.runningColor(), p.whiteClockStarted(), p.blackClockStarted(), p.seq()
                 ));
             }
             case MOVE_REJECTED -> {
@@ -192,7 +202,8 @@ public final class TcpClientConnection implements MatchClientTransportPort {
                 GameEndedPayload p = codec.unwrap(envelope, GameEndedPayload.class);
                 listener.onGameEnded(new GameEndedPacket(
                         p.matchId(), p.result(), p.terminationReason(), p.winnerColor(),
-                        p.pgnText(), p.moveCount(), p.endedAt()
+                        p.pgnText(), p.moveCount(), p.endedAt(),
+                        p.whiteRemainingMs(), p.blackRemainingMs()
                 ));
             }
             case ERROR -> {

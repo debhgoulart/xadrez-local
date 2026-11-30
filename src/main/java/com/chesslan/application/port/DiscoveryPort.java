@@ -2,6 +2,7 @@ package com.chesslan.application.port;
 
 import com.chesslan.domain.model.DiscoveredLobby;
 import com.chesslan.domain.model.DomainEnums.ColorPreference;
+import com.chesslan.domain.model.TimeControl;
 
 import java.util.List;
 import java.util.UUID;
@@ -25,7 +26,7 @@ public interface DiscoveryPort {
             String matchName,
             String hostName,
             ColorPreference hostColorPreference,
-            String timeControlLabel,
+            TimeControl timeControl,
             String advertisedIp,
             String broadcastIp,
             int tcpPort,

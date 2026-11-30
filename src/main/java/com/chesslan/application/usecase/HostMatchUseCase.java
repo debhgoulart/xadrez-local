@@ -97,7 +97,7 @@ public final class HostMatchUseCase {
                         white,
                         black,
                         initialFen,
-                        config.timeControlLabel()
+                        config.timeControl()
                 );
 
                 onOpponentJoined.accept(new PairedMatchContext(
@@ -107,7 +107,8 @@ public final class HostMatchUseCase {
                         hostColor,
                         white,
                         black,
-                        initialFen
+                        initialFen,
+                        config.timeControl()
                 ));
                 return welcome;
             }
@@ -160,7 +161,7 @@ public final class HostMatchUseCase {
                 hostPlayerId,
                 config.hostDisplayName(),
                 config.colorPreference(),
-                config.timeControlLabel(),
+                config.timeControl(),
                 config.discoverableOnLan(),
                 config.selectedAdapter().ipv4Address(),
                 primaryLanIp,
@@ -175,7 +176,7 @@ public final class HostMatchUseCase {
                     config.matchName(),
                     config.hostDisplayName(),
                     config.colorPreference(),
-                    config.timeControlLabel(),
+                    config.timeControl(),
                     config.selectedAdapter().ipv4Address(),
                     config.selectedAdapter().broadcastAddress(),
                     boundPort,

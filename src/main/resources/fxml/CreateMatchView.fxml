@@ -21,7 +21,7 @@
             <padding><Insets top="12" right="28" bottom="28" left="28"/></padding>
 
             <!-- Host Configuration Card -->
-            <VBox fx:id="configCard" styleClass="card" spacing="16" maxWidth="620" maxHeight="560">
+            <VBox fx:id="configCard" styleClass="card" spacing="14" maxWidth="660" maxHeight="-Infinity">
                 <VBox spacing="6">
                     <Label text="Nome da partida" styleClass="text-primary"/>
                     <TextField fx:id="matchNameField" promptText="Ex.: Amistoso Radmin"/>
@@ -38,21 +38,34 @@
                     </VBox>
                 </HBox>
 
-                <HBox spacing="16" alignment="CENTER_LEFT">
-                    <VBox spacing="6" HBox.hgrow="ALWAYS">
-                        <Label text="Escolha sua cor" styleClass="text-primary"/>
-                        <fx:define><ToggleGroup fx:id="colorGroup"/></fx:define>
-                        <HBox spacing="8">
-                            <ToggleButton fx:id="whiteToggle" text="Brancas" toggleGroup="$colorGroup" styleClass="segmented-toggle"/>
-                            <ToggleButton fx:id="randomToggle" text="Aleatória" toggleGroup="$colorGroup" styleClass="segmented-toggle"/>
-                            <ToggleButton fx:id="blackToggle" text="Pretas" toggleGroup="$colorGroup" styleClass="segmented-toggle"/>
-                        </HBox>
-                    </VBox>
-                    <VBox spacing="6">
-                        <Label text="Modalidade de tempo (MVP)" styleClass="text-primary"/>
+                <VBox spacing="6">
+                    <Label text="Escolha sua cor" styleClass="text-primary"/>
+                    <fx:define><ToggleGroup fx:id="colorGroup"/></fx:define>
+                    <HBox spacing="8">
+                        <ToggleButton fx:id="whiteToggle" text="Brancas" toggleGroup="$colorGroup" styleClass="segmented-toggle"/>
+                        <ToggleButton fx:id="randomToggle" text="Aleatória" toggleGroup="$colorGroup" styleClass="segmented-toggle"/>
+                        <ToggleButton fx:id="blackToggle" text="Pretas" toggleGroup="$colorGroup" styleClass="segmented-toggle"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="8" styleClass="elevated-panel">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Controle de Tempo" styleClass="text-primary" HBox.hgrow="ALWAYS"/>
                         <Label fx:id="timeControlLabel" styleClass="badge"/>
-                    </VBox>
-                </HBox>
+                    </HBox>
+                    <FlowPane fx:id="categoryFlow" hgap="8" vgap="8"/>
+                    <FlowPane fx:id="presetsFlow" hgap="8" vgap="8"/>
+                    <HBox fx:id="customTimeBox" spacing="16" alignment="CENTER_LEFT">
+                        <VBox spacing="4" prefWidth="180">
+                            <Label text="Minutos iniciais (1–180)" styleClass="text-caption"/>
+                            <TextField fx:id="customMinutesField" promptText="Ex.: 10"/>
+                        </VBox>
+                        <VBox spacing="4" prefWidth="180">
+                            <Label text="Incremento em seg (0–60)" styleClass="text-caption"/>
+                            <TextField fx:id="customIncrementField" promptText="Ex.: 5"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
 
                 <VBox spacing="6">
                     <HBox alignment="CENTER_LEFT" spacing="8">
@@ -75,9 +88,10 @@
             </VBox>
 
             <!-- Waiting For Player Card -->
-            <VBox fx:id="waitingCard" styleClass="card" spacing="18" maxWidth="560" maxHeight="400" alignment="CENTER_LEFT">
+            <VBox fx:id="waitingCard" styleClass="card" spacing="18" maxWidth="580" maxHeight="-Infinity" alignment="CENTER_LEFT">
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <Label fx:id="lobbyTitleLabel" styleClass="title-section" HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="lobbyTimeControlLabel" styleClass="badge"/>
                     <Label fx:id="statusBadgeLabel" styleClass="badge, badge-warning"/>
                 </HBox>
 

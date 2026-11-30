@@ -280,7 +280,7 @@ public final class TcpHostServer implements MatchHostTransportPort {
                 toWire(packet.whitePlayer()),
                 toWire(packet.blackPlayer()),
                 packet.initialFen(),
-                packet.timeControl()
+                WireTimeControl.fromDomain(packet.timeControl())
         );
         sendEnvelopeQuietly(codec.wrap(MessageType.WELCOME, payload));
     }
@@ -297,9 +297,27 @@ public final class TcpHostServer implements MatchHostTransportPort {
                 packet.promotion(),
                 packet.fenAfter(),
                 packet.sideToMove(),
-                packet.isCheck()
+                packet.isCheck(),
+                packet.whiteRemainingMs(),
+                packet.blackRemainingMs(),
+                packet.whiteClockStarted(),
+                packet.blackClockStarted()
         );
         sendEnvelopeQuietly(codec.wrap(MessageType.MOVE_ACCEPTED, payload));
+    }
+
+    @Override
+    public void sendClockSync(ClockSyncPacket packet) {
+        ClockSyncPayload payload = new ClockSyncPayload(
+                packet.matchId(),
+                packet.whiteRemainingMs(),
+                packet.blackRemainingMs(),
+                packet.runningColor(),
+                packet.whiteClockStarted(),
+                packet.blackClockStarted(),
+                packet.seq()
+        );
+        sendEnvelopeQuietly(codec.wrap(MessageType.CLOCK_SYNC, payload));
     }
 
     @Override
@@ -329,7 +347,9 @@ public final class TcpHostServer implements MatchHostTransportPort {
                 packet.winnerColor(),
                 packet.pgnText(),
                 packet.moveCount(),
-                packet.endedAt()
+                packet.endedAt(),
+                packet.whiteRemainingMs(),
+                packet.blackRemainingMs()
         )));
     }
 

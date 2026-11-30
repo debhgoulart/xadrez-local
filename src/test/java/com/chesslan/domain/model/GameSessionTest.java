@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -91,5 +92,63 @@ class GameSessionTest {
     void returnsNullStoredMatchWhenZeroMovesPlayed() {
         session.finishByDisconnect(PieceColor.WHITE);
         assertNull(session.toStoredMatch(PieceColor.WHITE, null));
+    }
+
+    @Test
+    void detectsTimeoutConcludesMatchAndRejectsLateMoves() {
+        AtomicLong nanos = new AtomicLong(0L);
+        ChessEnginePort engine = new ChessLibEngineAdapter();
+        GameSession timed = new GameSession(
+                UUID.randomUUID(),
+                "Bullet 1+2",
+                new ParticipantInfo(UUID.randomUUID(), "Brancas"),
+                new ParticipantInfo(UUID.randomUUID(), "Pretas"),
+                ChessEnginePort.STANDARD_INITIAL_FEN,
+                Instant.now(),
+                engine,
+                TimeControl.bullet(1, 2),
+                nanos::get
+        );
+
+        assertTrue(timed.tryPlayMove(PieceColor.WHITE, 0, "e2", "e4", null).accepted());
+        nanos.addAndGet(61_000_000_000L);
+
+        // Late move by Black after clock hit zero must be rejected and end game by TIME_OUT
+        var lateMove = timed.tryPlayMove(PieceColor.BLACK, 1, "e7", "e5", null);
+        assertFalse(lateMove.accepted());
+        assertEquals("TIME_OUT", lateMove.reasonCode());
+        assertEquals(SessionStatus.FINISHED, timed.status());
+        assertEquals(GameResult.WHITE_WIN, timed.outcome().result());
+        assertEquals(TerminationReason.TIME_OUT, timed.outcome().terminationReason());
+    }
+
+    @Test
+    void awardsDrawWhenTimeoutOccursAgainstBareKingInsufficientMaterial() {
+        AtomicLong nanos = new AtomicLong(0L);
+        ChessEnginePort engine = new ChessLibEngineAdapter();
+        // White has K+Q, Black has bare King
+        String kqVsK = "4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1";
+        GameSession timed = new GameSession(
+                UUID.randomUUID(),
+                "Endgame Timeout",
+                new ParticipantInfo(UUID.randomUUID(), "Brancas"),
+                new ParticipantInfo(UUID.randomUUID(), "Pretas"),
+                kqVsK,
+                Instant.now(),
+                engine,
+                TimeControl.bullet(1, 0),
+                nanos::get
+        );
+
+        // White moves -> starts Black clock -> Black moves -> starts White clock -> White flags
+        assertTrue(timed.tryPlayMove(PieceColor.WHITE, 0, "d2", "d3", null).accepted());
+        assertTrue(timed.tryPlayMove(PieceColor.BLACK, 1, "e8", "f8", null).accepted());
+        nanos.addAndGet(61_000_000_000L);
+
+        GameOutcome outcome = timed.checkClockTimeout();
+        assertNotNull(outcome);
+        assertEquals(GameResult.DRAW, outcome.result());
+        assertEquals(TerminationReason.TIME_OUT_INSUFFICIENT_MATERIAL, outcome.terminationReason());
+        assertNull(outcome.winnerColor());
     }
 }

@@ -50,3 +50,10 @@ Este roteiro valida o funcionamento ponta a ponta entre **Windows** e **Linux** 
 3. Desconectar ambos os computadores da rede, abrir **Histórico de Partidas** em ambos e confirmar:
    - Cada máquina salvou exatamente 1 cópia da partida finalizada (sem duplicatas).
    - É possível reproduzir todos os lances passo a passo (`|<<`, `<`, `>`, `>>|` e setas `←`/`→`) offline.
+
+### Cenário F — Relógio Sincronizado, Incremento e Tempo Esgotado (`Fase 2.1`)
+1. Na **Máquina A**, abrir **Criar Partida** e selecionar **Controle de Tempo**: testar categorias `Sem relógio`, `Bullet`, `Blitz`, `Rapid`, `Clássico` e `Personalizado` (`1–180` min, `0–60` s, validando erro para `0 min` ou `> 60 s`).
+2. Iniciar sala com **`Bullet 1+1`** e conectar a **Máquina B**: confirmar exibição do badge `Bullet 1+1` na espera, na lista de descoberta LAN e no topo do jogo.
+3. Antes do 1º lance das Brancas, aguardar alguns segundos e confirmar que ambos os relógios permanecem parados em `01:00`.
+4. Jogar `1. e4` (Brancas) → relógio das Pretas inicia; jogar `1... e5` (Pretas) → verificar incremento de `+1s` nas Pretas e início do relógio das Brancas.
+5. Deixar um relógio cair abaixo de `20s` e verificar destaque visual em alerta (`-cl-danger`) com décimos de segundo (`MM:SS.d`), e confirmar que após o zeramento o anfitrião encerra imediatamente a partida com **`Tempo esgotado`** (`TIME_OUT`) e salva o ritmo no **Histórico** e PGN (`[TimeControl "60+1"]`).

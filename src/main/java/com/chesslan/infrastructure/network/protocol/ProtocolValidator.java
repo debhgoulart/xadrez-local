@@ -1,6 +1,7 @@
 package com.chesslan.infrastructure.network.protocol;
 
 import com.chesslan.domain.model.PlayerProfile;
+import com.chesslan.infrastructure.network.protocol.ProtocolPayloads.ClockSyncPayload;
 import com.chesslan.infrastructure.network.protocol.ProtocolPayloads.HelloPayload;
 import com.chesslan.infrastructure.network.protocol.ProtocolPayloads.MoveRequestPayload;
 
@@ -35,6 +36,7 @@ public final class ProtocolValidator {
             MessageType.JOIN_REJECTED,
             MessageType.MOVE_ACCEPTED,
             MessageType.MOVE_REJECTED,
+            MessageType.CLOCK_SYNC,
             MessageType.DRAW_OFFER,
             MessageType.DRAW_RESPONSE,
             MessageType.GAME_ENDED,
@@ -76,6 +78,13 @@ public final class ProtocolValidator {
         if (req.from() == null || !SQUARE_PATTERN.matcher(req.from()).matches()
                 || req.to() == null || !SQUARE_PATTERN.matcher(req.to()).matches()) {
             throw new ProtocolException("INVALID_FORMAT", "Coordenadas de tabuleiro inválidas.");
+        }
+    }
+
+    public void validateClockSync(ClockSyncPayload payload) {
+        if (payload == null || payload.matchId() == null
+                || payload.whiteRemainingMs() < 0L || payload.blackRemainingMs() < 0L) {
+            throw new ProtocolException("INVALID_FORMAT", "Sincronização de relógio inválida.");
         }
     }
 }

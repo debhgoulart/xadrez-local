@@ -12,11 +12,20 @@ import com.chesslan.domain.model.MatchConfig;
 import com.chesslan.domain.model.MatchLobby;
 import com.chesslan.domain.model.NetworkAdapterInfo;
 import com.chesslan.domain.model.PlayerProfile;
+import com.chesslan.domain.model.TimeControl;
 import com.chesslan.infrastructure.chess.ChessLibEngineAdapter;
+import com.chesslan.infrastructure.network.protocol.JsonFrameCodec;
+import com.chesslan.infrastructure.network.protocol.MessageEnvelope;
+import com.chesslan.infrastructure.network.protocol.MessageType;
+import com.chesslan.infrastructure.network.protocol.ProtocolPayloads.HelloPayload;
+import com.chesslan.infrastructure.network.protocol.ProtocolPayloads.JoinRejectedPayload;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import java.net.Socket;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -58,9 +67,8 @@ class TcpHandshakeIntegrationTest {
         AtomicReference<PairedMatchContext> clientCtx = new AtomicReference<>();
 
         UUID hostId = UUID.randomUUID();
-        MatchConfig config = new MatchConfig("Sala Loopback", "Anfitrião", ColorPreference.RANDOM, "Sem relógio", false, adapter, 44555);
-        // Use ephemeral port 0 directly via transport by testing 0? MatchConfig validates >= 1024; pick high ephemeral-safe port 46555
-        MatchConfig highPortConfig = new MatchConfig("Sala Loopback", "Anfitrião", ColorPreference.RANDOM, "Sem relógio", false, adapter, 46555);
+        TimeControl blitz = TimeControl.blitz(3, 2);
+        MatchConfig highPortConfig = new MatchConfig("Sala Loopback", "Anfitrião", ColorPreference.RANDOM, blitz, false, adapter, 46555);
         MatchLobby lobby = hostUseCase.createLobby(hostId, highPortConfig, ctx -> {
             hostCtx.set(ctx);
             pairedLatch.countDown();
@@ -76,6 +84,8 @@ class TcpHandshakeIntegrationTest {
         assertNotNull(hostCtx.get());
         assertNotNull(clientCtx.get());
         assertEquals(hostCtx.get().matchId(), clientCtx.get().matchId());
+        assertEquals(blitz, hostCtx.get().timeControl());
+        assertEquals(blitz, clientCtx.get().timeControl());
         assertEquals(hostCtx.get().localColor().opposite(), clientCtx.get().localColor());
 
         // 3rd client must be rejected with ROOM_FULL
@@ -112,5 +122,29 @@ class TcpHandshakeIntegrationTest {
 
         assertTrue(errLatch.await(5, TimeUnit.SECONDS));
         assertNotNull(errRef.get());
+    }
+
+    @Test
+    void rejectsProtocolVersion1HelloWithProtocolMismatch() throws Exception {
+        hostServer = new TcpHostServer(2_000, 10_000);
+        DiscoveryPort discoveryMock = Mockito.mock(DiscoveryPort.class);
+        NetworkAdapterInfo adapter = new NetworkAdapterInfo("lo", "Local", "127.0.0.1", "127.255.255.255", AdapterKind.OTHER);
+        HostMatchUseCase hostUseCase = new HostMatchUseCase(hostServer, discoveryMock, () -> List.of(adapter), new ChessLibEngineAdapter());
+
+        MatchConfig config = new MatchConfig("Sala v2", "Host", ColorPreference.WHITE, TimeControl.rapid(10, 0), false, adapter, 46556);
+        MatchLobby lobby = hostUseCase.createLobby(UUID.randomUUID(), config, ctx -> fail("v1 client should be rejected"));
+
+        JsonFrameCodec codec = new JsonFrameCodec();
+        JsonNode payload = new ObjectMapper().valueToTree(new HelloPayload(UUID.randomUUID(), "LegacyV1", "0.1.0"));
+        MessageEnvelope v1Hello = new MessageEnvelope(1, MessageType.HELLO, UUID.randomUUID(), Instant.now(), payload);
+
+        try (Socket socket = new Socket("127.0.0.1", lobby.tcpPort())) {
+            codec.writeFrame(socket.getOutputStream(), v1Hello);
+            MessageEnvelope reply = codec.readFrame(socket.getInputStream());
+            assertNotNull(reply);
+            assertEquals(MessageType.JOIN_REJECTED, reply.type());
+            JoinRejectedPayload rejected = codec.unwrap(reply, JoinRejectedPayload.class);
+            assertEquals("PROTOCOL_MISMATCH", rejected.code());
+        }
     }
 }

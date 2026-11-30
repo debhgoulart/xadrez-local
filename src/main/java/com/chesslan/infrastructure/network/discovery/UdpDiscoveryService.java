@@ -8,6 +8,7 @@ import com.chesslan.infrastructure.network.protocol.JsonFrameCodec;
 import com.chesslan.infrastructure.network.protocol.MessageEnvelope;
 import com.chesslan.infrastructure.network.protocol.MessageType;
 import com.chesslan.infrastructure.network.protocol.ProtocolPayloads.LobbyBeaconPayload;
+import com.chesslan.infrastructure.network.protocol.ProtocolPayloads.WireTimeControl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -73,7 +74,7 @@ public final class UdpDiscoveryService implements DiscoveryPort {
                     adv.matchName(),
                     adv.hostName(),
                     adv.hostColorPreference(),
-                    adv.timeControlLabel(),
+                    WireTimeControl.fromDomain(adv.timeControl()),
                     adv.advertisedIp(),
                     adv.tcpPort()
             );
@@ -177,7 +178,7 @@ public final class UdpDiscoveryService implements DiscoveryPort {
                         beacon.matchName(),
                         beacon.hostName(),
                         beacon.hostColorPreference(),
-                        beacon.timeControl(),
+                        beacon.timeControl() != null ? beacon.timeControl().toDomain() : null,
                         resolvedIp,
                         beacon.tcpPort(),
                         Instant.now()

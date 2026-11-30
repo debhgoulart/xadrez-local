@@ -15,5 +15,5 @@ public record MessageEnvelope(
         Instant timestamp,
         JsonNode payload
 ) {
-    public static final int CURRENT_PROTOCOL_VERSION = 1;
+    public static final int CURRENT_PROTOCOL_VERSION = 2;
 }

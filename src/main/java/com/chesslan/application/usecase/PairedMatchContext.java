@@ -2,6 +2,7 @@ package com.chesslan.application.usecase;
 
 import com.chesslan.domain.model.DomainEnums.PieceColor;
 import com.chesslan.domain.model.ParticipantInfo;
+import com.chesslan.domain.model.TimeControl;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -16,7 +17,8 @@ public record PairedMatchContext(
         PieceColor localColor,
         ParticipantInfo whitePlayer,
         ParticipantInfo blackPlayer,
-        String initialFen
+        String initialFen,
+        TimeControl timeControl
 ) {
     public PairedMatchContext {
         Objects.requireNonNull(matchId, "matchId must not be null");
@@ -25,5 +27,6 @@ public record PairedMatchContext(
         Objects.requireNonNull(whitePlayer, "whitePlayer must not be null");
         Objects.requireNonNull(blackPlayer, "blackPlayer must not be null");
         Objects.requireNonNull(initialFen, "initialFen must not be null");
+        timeControl = timeControl != null ? timeControl : TimeControl.noClock();
     }
 }

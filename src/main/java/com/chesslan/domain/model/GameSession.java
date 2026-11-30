@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.LongSupplier;
 
 /**
  * Authoritative domain aggregate for a single active chess match.
@@ -28,6 +29,8 @@ public final class GameSession {
     private final String initialFen;
     private final Instant startedAt;
     private final ChessEnginePort chessEngine;
+    private final TimeControl timeControl;
+    private final ChessClock clock;
 
     private final List<MoveRecord> moves = new ArrayList<>();
     private final List<String> uciHistory = new ArrayList<>();
@@ -48,6 +51,35 @@ public final class GameSession {
             Instant startedAt,
             ChessEnginePort chessEngine
     ) {
+        this(matchId, matchName, whitePlayer, blackPlayer, initialFen, startedAt,
+                chessEngine, TimeControl.noClock(), System::nanoTime);
+    }
+
+    public GameSession(
+            UUID matchId,
+            String matchName,
+            ParticipantInfo whitePlayer,
+            ParticipantInfo blackPlayer,
+            String initialFen,
+            Instant startedAt,
+            ChessEnginePort chessEngine,
+            TimeControl timeControl
+    ) {
+        this(matchId, matchName, whitePlayer, blackPlayer, initialFen, startedAt,
+                chessEngine, timeControl, System::nanoTime);
+    }
+
+    public GameSession(
+            UUID matchId,
+            String matchName,
+            ParticipantInfo whitePlayer,
+            ParticipantInfo blackPlayer,
+            String initialFen,
+            Instant startedAt,
+            ChessEnginePort chessEngine,
+            TimeControl timeControl,
+            LongSupplier nanoTimeSource
+    ) {
         this.matchId = Objects.requireNonNull(matchId);
         this.matchName = Objects.requireNonNull(matchName);
         this.whitePlayer = Objects.requireNonNull(whitePlayer);
@@ -55,6 +87,8 @@ public final class GameSession {
         this.initialFen = Objects.requireNonNull(initialFen);
         this.startedAt = startedAt != null ? startedAt : Instant.now();
         this.chessEngine = Objects.requireNonNull(chessEngine);
+        this.timeControl = timeControl != null ? timeControl : TimeControl.noClock();
+        this.clock = new ChessClock(this.timeControl, Objects.requireNonNull(nanoTimeSource));
         this.currentState = chessEngine.loadFromFen(initialFen);
     }
 
@@ -67,6 +101,10 @@ public final class GameSession {
     ) {
         if (status != SessionStatus.IN_PROGRESS) {
             return MoveOutcome.rejected("GAME_FINISHED", "A partida já foi encerrada.");
+        }
+        GameOutcome preMoveTimeout = checkClockTimeout();
+        if (preMoveTimeout != null) {
+            return MoveOutcome.rejected("TIME_OUT", "Tempo esgotado.", preMoveTimeout);
         }
         if (currentState.sideToMove() != playerColor) {
             return MoveOutcome.rejected("NOT_YOUR_TURN", "Não é a sua vez de jogar.");
@@ -84,6 +122,12 @@ public final class GameSession {
         );
         if (!validation.legal()) {
             return MoveOutcome.rejected("ILLEGAL_MOVE", validation.errorMessage());
+        }
+
+        PieceColor flaggedDuringCommit = clock.onMoveCommitted(playerColor);
+        if (flaggedDuringCommit != null) {
+            GameOutcome timeoutOutcome = concludeTimeout(flaggedDuringCommit);
+            return MoveOutcome.rejected("TIME_OUT", "Tempo esgotado.", timeoutOutcome);
         }
 
         int nextPly = moves.size() + 1;
@@ -113,9 +157,44 @@ public final class GameSession {
     }
 
     /**
+     * Checks the authoritative host clock and concludes the match if active side ran out of time.
+     */
+    public synchronized GameOutcome checkClockTimeout() {
+        if (status != SessionStatus.IN_PROGRESS || !timeControl.isTimed()) {
+            return null;
+        }
+        PieceColor flagged = clock.advanceAndCheckTimeout();
+        if (flagged == null) {
+            return null;
+        }
+        return concludeTimeout(flagged);
+    }
+
+    /**
      * Applies an authoritative MoveAccepted update on a client projection without re-deciding rules.
      */
     public synchronized void applyConfirmedRemoteMove(MoveRecord move, ChessPositionState nextState) {
+        applyConfirmedRemoteMove(
+                move,
+                nextState,
+                clock.snapshot().whiteRemainingMs(),
+                clock.snapshot().blackRemainingMs(),
+                clock.snapshot().whiteClockStarted(),
+                clock.snapshot().blackClockStarted()
+        );
+    }
+
+    /**
+     * Applies an authoritative MoveAccepted update and host clock balances on a client projection.
+     */
+    public synchronized void applyConfirmedRemoteMove(
+            MoveRecord move,
+            ChessPositionState nextState,
+            long whiteRemainingMs,
+            long blackRemainingMs,
+            boolean whiteClockStarted,
+            boolean blackClockStarted
+    ) {
         if (status != SessionStatus.IN_PROGRESS) {
             return;
         }
@@ -126,6 +205,38 @@ public final class GameSession {
         uciHistory.add(move.uci());
         currentState = nextState;
         pendingDrawOfferBy = null;
+        if (timeControl.isTimed()) {
+            PieceColor running = nextState.isGameOver() ? null : nextState.sideToMove();
+            clock.applyAuthoritativeSync(
+                    whiteRemainingMs,
+                    blackRemainingMs,
+                    running,
+                    whiteClockStarted,
+                    blackClockStarted
+            );
+        }
+    }
+
+    /**
+     * Applies periodic CLOCK_SYNC snapshot received from the authoritative host.
+     */
+    public synchronized void applyAuthoritativeClockSync(
+            long whiteRemainingMs,
+            long blackRemainingMs,
+            PieceColor runningColor,
+            boolean whiteClockStarted,
+            boolean blackClockStarted
+    ) {
+        if (status != SessionStatus.IN_PROGRESS) {
+            return;
+        }
+        clock.applyAuthoritativeSync(
+                whiteRemainingMs,
+                blackRemainingMs,
+                runningColor,
+                whiteClockStarted,
+                blackClockStarted
+        );
     }
 
     public synchronized DrawOfferAttempt offerDraw(PieceColor byColor) {
@@ -191,10 +302,43 @@ public final class GameSession {
         if (status == SessionStatus.FINISHED) {
             return;
         }
+        clock.stop();
         this.status = SessionStatus.FINISHED;
         this.outcome = confirmedOutcome;
         this.endedAt = confirmedEndedAt != null ? confirmedEndedAt : Instant.now();
         this.pendingDrawOfferBy = null;
+    }
+
+    public synchronized void applyConfirmedEnd(
+            GameOutcome confirmedOutcome,
+            Instant confirmedEndedAt,
+            long whiteRemainingMs,
+            long blackRemainingMs
+    ) {
+        if (status == SessionStatus.FINISHED) {
+            return;
+        }
+        if (timeControl.isTimed() && (whiteRemainingMs > 0 || blackRemainingMs > 0)) {
+            ChessClock.ClockSnapshot prev = clock.snapshot();
+            clock.applyAuthoritativeSync(
+                    whiteRemainingMs,
+                    blackRemainingMs,
+                    null,
+                    prev.whiteClockStarted(),
+                    prev.blackClockStarted()
+            );
+        } else if (confirmedOutcome.terminationReason() == TerminationReason.TIME_OUT
+                || confirmedOutcome.terminationReason() == TerminationReason.TIME_OUT_INSUFFICIENT_MATERIAL) {
+            ChessClock.ClockSnapshot prev = clock.snapshot();
+            clock.applyAuthoritativeSync(
+                    whiteRemainingMs,
+                    blackRemainingMs,
+                    null,
+                    prev.whiteClockStarted(),
+                    prev.blackClockStarted()
+            );
+        }
+        applyConfirmedEnd(confirmedOutcome, confirmedEndedAt);
     }
 
     public synchronized StoredMatch toStoredMatch(PieceColor localPlayerColor, String overridePgn) {
@@ -212,7 +356,8 @@ public final class GameSession {
                                 blackPlayer.displayName(),
                                 outcome.result(),
                                 outcome.terminationReason(),
-                                initialFen
+                                initialFen,
+                                timeControl
                         ),
                         moves
                 );
@@ -229,7 +374,8 @@ public final class GameSession {
                 moves.size(),
                 startedAt,
                 endedAt,
-                List.copyOf(moves)
+                List.copyOf(moves),
+                timeControl
         );
     }
 
@@ -246,13 +392,29 @@ public final class GameSession {
                         blackPlayer.displayName(),
                         outcome.result(),
                         outcome.terminationReason(),
-                        initialFen
+                        initialFen,
+                        timeControl
                 ),
                 moves
         );
     }
 
+    private GameOutcome concludeTimeout(PieceColor flaggedColor) {
+        PieceColor opponent = flaggedColor.opposite();
+        boolean opponentHasMate = chessEngine.hasSufficientMatingMaterial(currentState.fen(), opponent);
+        GameOutcome timeoutOutcome;
+        if (opponentHasMate) {
+            GameResult result = opponent == PieceColor.WHITE ? GameResult.WHITE_WIN : GameResult.BLACK_WIN;
+            timeoutOutcome = new GameOutcome(result, TerminationReason.TIME_OUT, opponent);
+        } else {
+            timeoutOutcome = new GameOutcome(GameResult.DRAW, TerminationReason.TIME_OUT_INSUFFICIENT_MATERIAL, null);
+        }
+        conclude(timeoutOutcome);
+        return timeoutOutcome;
+    }
+
     private void conclude(GameOutcome finalOutcome) {
+        clock.stop();
         this.status = SessionStatus.FINISHED;
         this.outcome = finalOutcome;
         this.endedAt = Instant.now();
@@ -284,6 +446,8 @@ public final class GameSession {
     public ParticipantInfo whitePlayer() { return whitePlayer; }
     public ParticipantInfo blackPlayer() { return blackPlayer; }
     public String initialFen() { return initialFen; }
+    public TimeControl timeControl() { return timeControl; }
+    public synchronized ChessClock.ClockSnapshot clockSnapshot() { return clock.snapshot(); }
     public synchronized ChessPositionState currentState() { return currentState; }
     public synchronized List<MoveRecord> moves() { return List.copyOf(moves); }
     public synchronized int moveCount() { return moves.size(); }
@@ -306,6 +470,10 @@ public final class GameSession {
 
         static MoveOutcome rejected(String code, String message) {
             return new MoveOutcome(false, code, message, null, null, null);
+        }
+
+        static MoveOutcome rejected(String code, String message, GameOutcome timeoutOutcome) {
+            return new MoveOutcome(false, code, message, null, null, timeoutOutcome);
         }
     }
 

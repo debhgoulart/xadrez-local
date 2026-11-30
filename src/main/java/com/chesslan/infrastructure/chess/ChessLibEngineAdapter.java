@@ -2,6 +2,7 @@ package com.chesslan.infrastructure.chess;
 
 import com.chesslan.domain.model.DomainEnums.PieceColor;
 import com.chesslan.domain.model.DomainEnums.PromotionPiece;
+import com.chesslan.domain.model.DomainEnums.TerminationReason;
 import com.chesslan.domain.model.MoveRecord;
 import com.chesslan.domain.rules.ChessEnginePort;
 import com.chesslan.domain.rules.ChessPositionState;
@@ -86,15 +87,22 @@ public final class ChessLibEngineAdapter implements ChessEnginePort {
         }
 
         Board board = new Board();
-        if (uciHistory != null && !uciHistory.isEmpty()) {
+        boolean replayed = false;
+        if (uciHistory != null && !uciHistory.isEmpty() && currentFen != null) {
             board.loadFromFen(STANDARD_INITIAL_FEN);
+            replayed = true;
             for (String uci : uciHistory) {
                 Move historicalMove = new Move(uci, board.getSideToMove());
                 if (!board.doMove(historicalMove, true)) {
-                    return MoveValidationResult.rejected("Histórico de movimentos inconsistente.");
+                    replayed = false;
+                    break;
                 }
             }
-        } else {
+            if (replayed && !samePlacement(board.getFen(), currentFen)) {
+                replayed = false;
+            }
+        }
+        if (!replayed) {
             board.loadFromFen(Objects.requireNonNull(currentFen, "currentFen must not be null"));
         }
 
@@ -168,6 +176,50 @@ public final class ChessLibEngineAdapter implements ChessEnginePort {
     }
 
     @Override
+    public boolean hasSufficientMatingMaterial(String fen, PieceColor side) {
+        Board board = new Board();
+        board.loadFromFen(Objects.requireNonNull(fen, "fen must not be null"));
+        Side targetSide = Objects.requireNonNull(side, "side must not be null") == PieceColor.WHITE
+                ? Side.WHITE
+                : Side.BLACK;
+
+        int knights = 0;
+        boolean hasLightBishop = false;
+        boolean hasDarkBishop = false;
+        for (Square sq : Square.values()) {
+            if (sq == Square.NONE) {
+                continue;
+            }
+            Piece piece = board.getPiece(sq);
+            if (piece == Piece.NONE || piece.getPieceSide() != targetSide) {
+                continue;
+            }
+            PieceType type = piece.getPieceType();
+            if (type == PieceType.PAWN || type == PieceType.ROOK || type == PieceType.QUEEN) {
+                return true;
+            }
+            if (type == PieceType.KNIGHT) {
+                knights++;
+            } else if (type == PieceType.BISHOP) {
+                boolean isLight = (sq.getRank().ordinal() + sq.getFile().ordinal()) % 2 == 1;
+                if (isLight) {
+                    hasLightBishop = true;
+                } else {
+                    hasDarkBishop = true;
+                }
+            }
+        }
+        boolean hasAnyBishop = hasLightBishop || hasDarkBishop;
+        if (hasAnyBishop && knights >= 1) {
+            return true;
+        }
+        if (hasLightBishop && hasDarkBishop) {
+            return true;
+        }
+        return knights >= 2;
+    }
+
+    @Override
     public String buildPgn(PgnMetadata metadata, List<MoveRecord> moves) {
         Objects.requireNonNull(metadata, "metadata must not be null");
         Objects.requireNonNull(moves, "moves must not be null");
@@ -180,7 +232,8 @@ public final class ChessLibEngineAdapter implements ChessEnginePort {
         appendTag(sb, "White", metadata.whitePlayerName());
         appendTag(sb, "Black", metadata.blackPlayerName());
         appendTag(sb, "Result", metadata.result().pgnNotation());
-        appendTag(sb, "Termination", metadata.terminationReason().name());
+        appendTag(sb, "TimeControl", metadata.timeControl().toPgnTagValue());
+        appendTag(sb, "Termination", pgnTerminationValue(metadata.terminationReason()));
         if (metadata.initialFen() != null && !STANDARD_INITIAL_FEN.equals(metadata.initialFen())) {
             appendTag(sb, "SetUp", "1");
             appendTag(sb, "FEN", metadata.initialFen());
@@ -196,6 +249,14 @@ public final class ChessLibEngineAdapter implements ChessEnginePort {
         }
         sb.append(metadata.result().pgnNotation()).append('\n');
         return sb.toString();
+    }
+
+    private static String pgnTerminationValue(TerminationReason reason) {
+        return switch (reason) {
+            case TIME_OUT, TIME_OUT_INSUFFICIENT_MATERIAL -> "time forfeit";
+            case DISCONNECT_TIMEOUT -> "abandoned";
+            default -> "normal";
+        };
     }
 
     private static void appendTag(StringBuilder sb, String key, String value) {
@@ -223,6 +284,15 @@ public final class ChessLibEngineAdapter implements ChessEnginePort {
                 threefold,
                 fiftyMove
         );
+    }
+
+    private static boolean samePlacement(String fenA, String fenB) {
+        if (fenA == null || fenB == null) {
+            return false;
+        }
+        String placementA = fenA.split(" ")[0];
+        String placementB = fenB.split(" ")[0];
+        return placementA.equals(placementB);
     }
 
     private static Square parseSquare(String sq) {

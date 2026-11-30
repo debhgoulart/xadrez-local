@@ -14,7 +14,7 @@
             <padding><Insets top="14" right="24" bottom="6" left="24"/></padding>
             <Button fx:id="backToMenuButton" text="← Menu" onAction="#handleBackHome"/>
             <Label fx:id="matchTitleLabel" styleClass="title-section" HBox.hgrow="ALWAYS"/>
-            <Label text="Sem relógio" styleClass="badge"/>
+            <Label fx:id="timeControlBadgeLabel" styleClass="badge"/>
             <Label fx:id="connectionBadgeLabel" styleClass="badge"/>
         </HBox>
     </top>
