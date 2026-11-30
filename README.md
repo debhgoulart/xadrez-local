@@ -41,21 +41,36 @@ Cada computador salva automaticamente sua própria cópia das partidas finalizad
 
 Na raiz do projeto:
 
+**Linux e Windows (quando Java 21 já é o padrão):**
+
 ```bash
 mvn javafx:run
 ```
 
-*(Se precisar fixar o JDK 21 explicitamente)*:
+**Se você tiver múltiplas versões do Java instaladas e precisar fixar o JDK 21:**
 
-```bash
-JAVA_HOME=/usr/lib/jvm/java-21-openjdk mvn javafx:run
-```
+- **Linux (Bash):**
+  ```bash
+  JAVA_HOME=/usr/lib/jvm/java-21-openjdk mvn javafx:run
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21"
+  mvn javafx:run
+  ```
+- **Windows (CMD):**
+  ```cmd
+  set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-21
+  mvn javafx:run
+  ```
 
 ---
 
 ### 2. Testar dois jogadores no mesmo computador
 
-Você pode abrir duas janelas isoladas (Host e Cliente) usando diretórios de dados separados:
+Você pode abrir duas janelas isoladas (Host e Cliente) usando diretórios de dados separados (`-Dchesslan.data.dir`):
+
+**Linux (Bash):**
 
 ```bash
 # Terminal 1 — Anfitrião (Host)
@@ -65,22 +80,54 @@ JAVA_TOOL_OPTIONS="-Dchesslan.data.dir=/tmp/chesslan-host" mvn javafx:run
 JAVA_TOOL_OPTIONS="-Dchesslan.data.dir=/tmp/chesslan-client" mvn javafx:run
 ```
 
+**Windows (PowerShell):**
+
+```powershell
+# Terminal 1 — Anfitrião (Host)
+$env:JAVA_TOOL_OPTIONS = "-Dchesslan.data.dir=$env:TEMP\chesslan-host"
+mvn javafx:run
+```
+
+```powershell
+# Terminal 2 — Oponente (Cliente)
+$env:JAVA_TOOL_OPTIONS = "-Dchesslan.data.dir=$env:TEMP\chesslan-client"
+mvn javafx:run
+```
+
+**Windows (CMD):**
+
+```cmd
+:: Terminal 1 — Anfitrião (Host)
+set JAVA_TOOL_OPTIONS=-Dchesslan.data.dir=%TEMP%\chesslan-host
+mvn javafx:run
+
+:: Terminal 2 — Oponente (Cliente)
+set JAVA_TOOL_OPTIONS=-Dchesslan.data.dir=%TEMP%\chesslan-client
+mvn javafx:run
+```
+
 1. Na janela 1, cadastre um nome, clique em **Criar Partida** e depois em **Iniciar Sala e Aguardar Oponente**.
 2. Na janela 2, cadastre outro nome, clique em **Encontrar Partida**, escolha a sala descoberta (ou conecte manualmente em `127.0.0.1` na porta `44555`).
 
 ---
 
-### 3. Jogar entre dois computadores (LAN ou Radmin VPN)
+### 3. Jogar entre dois computadores (LAN, Linux ↔ Windows e VPN)
 
-1. Conecte os dois computadores à mesma rede Wi-Fi/cabo **ou** à mesma rede no **Radmin VPN** (ou ZeroTier/Hamachi/Tailscale).
-2. Libere no firewall do computador **Host**:
-   - **TCP `44555`** (comunicação da partida — obrigatório)
-   - **UDP `44556`** (descoberta automática na LAN — opcional)
-3. No **Host**:
+O protocolo de rede do ChessLAN é multiplataforma — **um jogador no Linux pode jogar normalmente contra outro no Windows** (qualquer um dos dois pode atuar como Host ou Cliente).
+
+1. **Conecte os dois computadores na mesma rede**:
+   - **Mesma rede local (Wi-Fi / cabo)**: funciona entre Windows ↔ Windows, Linux ↔ Linux e Linux ↔ Windows.
+   - **À distância via VPN virtual**:
+     - **Windows ↔ Windows**: **Radmin VPN**, ZeroTier, Tailscale ou Hamachi.
+     - **Linux ↔ Windows** (ou Linux ↔ Linux): use uma VPN virtual com cliente nativo para os dois sistemas, como **Tailscale** ou **ZeroTier** *(o Radmin VPN oficial não possui cliente nativo para Linux)*.
+2. **Libere o firewall no computador Host**:
+   - **TCP `44555`** (comunicação da partida — obrigatório; no Windows Defender Firewall, permita acesso em redes privadas/públicas quando solicitado).
+   - **UDP `44556`** (descoberta automática na LAN — opcional).
+3. **No Host**:
    - Vá em **Criar Partida**.
-   - Se estiver usando VPN virtual, selecione o adaptador **Radmin VPN** (ou equivalente) no seletor de interface de rede.
+   - Se estiver usando VPN virtual, selecione o adaptador da VPN (ex.: **Radmin VPN**, **ZeroTier**, **Tailscale**) no seletor de interface de rede.
    - Clique em **Iniciar Sala** e copie o endereço exibido (ex.: `26.142.10.5:44555`).
-4. No **Cliente**:
+4. **No Cliente**:
    - Vá em **Encontrar Partida**.
    - Se a sala aparecer na lista automática da LAN, dê duplo clique para entrar; caso esteja em VPN ou rede com broadcast bloqueado, informe o **IP** e a **Porta** na caixa **Conexão Direta** e clique em **Conectar Manualmente**.
 
@@ -88,9 +135,16 @@ JAVA_TOOL_OPTIONS="-Dchesslan.data.dir=/tmp/chesslan-client" mvn javafx:run
 
 ## Como rodar os testes automatizados
 
-```bash
-mvn test
-```
+- **Linux (Bash):**
+  ```bash
+  mvn test
+  # ou fixando JDK 21:
+  JAVA_HOME=/usr/lib/jvm/java-21-openjdk mvn test
+  ```
+- **Windows (PowerShell / CMD):**
+  ```powershell
+  mvn test
+  ```
 
 A suíte (JUnit 5 + Mockito) valida:
 - Regras oficiais do xadrez, movimentos especiais, empates e geração PGN (`chesslib`)
