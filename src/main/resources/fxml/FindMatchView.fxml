@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.chesslan.presentation.screen.findmatch.FindMatchController"
+            styleClass="app-canvas">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <padding><Insets top="20" right="28" bottom="8" left="28"/></padding>
+            <Button text="← Voltar" onAction="#handleBackHome"/>
+            <Label text="Encontrar Partida" styleClass="title-display"/>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="20">
+            <padding><Insets top="12" right="28" bottom="28" left="28"/></padding>
+
+            <!-- LAN Auto-Discovery Panel -->
+            <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="Partidas na Rede Local (LAN)" styleClass="title-section" HBox.hgrow="ALWAYS"/>
+                    <Label text="Descoberta UDP" styleClass="badge"/>
+                </HBox>
+                <ListView fx:id="lobbyListView" VBox.vgrow="ALWAYS"/>
+                <HBox alignment="CENTER_RIGHT">
+                    <Button fx:id="joinSelectedButton" text="Entrar na Partida Selecionada"
+                            styleClass="btn-primary" onAction="#handleJoinSelected"/>
+                </HBox>
+            </VBox>
+
+            <!-- Manual Connection (Radmin VPN / Virtual LAN / Direct IP) -->
+            <VBox styleClass="card" spacing="16" prefWidth="360" minWidth="320">
+                <Label text="Conexão Direta (IP e Porta)" styleClass="title-section"/>
+                <Label text="Compatível com Radmin VPN, ZeroTier, Hamachi, Tailscale ou redes onde broadcast esteja bloqueado."
+                       styleClass="text-secondary" wrapText="true"/>
+
+                <VBox spacing="6">
+                    <Label text="Endereço IP do Anfitrião" styleClass="text-primary"/>
+                    <TextField fx:id="manualIpField" promptText="Ex.: 26.142.10.5 ou 192.168.1.25"/>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Label text="Porta TCP" styleClass="text-primary"/>
+                    <TextField fx:id="manualPortField" promptText="44555" onAction="#handleManualConnect"/>
+                </VBox>
+
+                <Button fx:id="connectManualButton" text="Conectar Manualmente"
+                        styleClass="btn-primary" maxWidth="Infinity" onAction="#handleManualConnect"/>
+
+                <Label fx:id="statusLabel" styleClass="text-secondary" wrapText="true"/>
+                <Label fx:id="errorLabel" styleClass="text-error" wrapText="true"/>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

@@ -23,15 +23,15 @@ description: "Actionable, dependency-ordered task list for ChessLAN Phase 1 (MVP
 
 **Purpose**: Project configuration, Maven build setup, logging, and creation of the approved project skills
 
-- [ ] T001 Create `.gitignore` covering `target/`, `.idea/`, `*.iml`, `*.db`, `*.log`, and OS temp files in `.gitignore`
-- [ ] T002 Create `pom.xml` targeting Java 21 (`maven.compiler.release=21`) with pinned dependencies and verified licenses (`javafx-controls`/`javafx-fxml` `21.0.2`, `chesslib:1.3.7` via JitPack, `jackson-databind:2.17.2`, `sqlite-jdbc:3.54.1.0`, `slf4j-api:2.0.16`, `logback-classic:1.5.12`, `junit-jupiter:5.11.3`, `mockito-junit-jupiter:5.14.2`, `javafx-maven-plugin:0.0.8`, `maven-dependency-plugin`) in `pom.xml`
-- [ ] T003 [P] Configure rolling file and console logging using `${chesslan.logs.dir}` property in `src/main/resources/logback.xml`
-- [ ] T004 [P] Create project skill `java-architecture` defining Clean Architecture 4-layer boundaries and MVVM rules in `.agents/skills/java-architecture/SKILL.md`
-- [ ] T005 [P] Create project skill `java-networking` defining 4-byte TCP JSON framing, UDP LAN discovery, and Radmin/VPN interface selection in `.agents/skills/java-networking/SKILL.md`
-- [ ] T006 [P] Create project skill `chess-domain-logic` defining `ChessEnginePort` usage, SAN/FEN/PGN rules, and replay determinism in `.agents/skills/chess-domain-logic/SKILL.md`
-- [ ] T007 [P] Create project skill `javafx-design-system` defining ChessLAN Light/Dark CSS tokens, FXML conventions, and JavaFX board interaction patterns in `.agents/skills/javafx-design-system/SKILL.md`
-- [ ] T008 [P] Create project skill `java-testing` defining JUnit 5, Mockito, TCP loopback, and temporary SQLite testing conventions in `.agents/skills/java-testing/SKILL.md`
-- [ ] T009 [P] Create project skill `desktop-packaging` defining non-modular `jlink` + `jpackage` workflows for Linux and Windows in `.agents/skills/desktop-packaging/SKILL.md`
+- [X] T001 Create `.gitignore` covering `target/`, `.idea/`, `*.iml`, `*.db`, `*.log`, and OS temp files in `.gitignore`
+- [X] T002 Create `pom.xml` targeting Java 21 (`maven.compiler.release=21`) with pinned dependencies and verified licenses (`javafx-controls`/`javafx-fxml` `21.0.2`, `chesslib:1.3.7` via JitPack, `jackson-databind:2.17.2`, `sqlite-jdbc:3.54.1.0`, `slf4j-api:2.0.16`, `logback-classic:1.5.12`, `junit-jupiter:5.11.3`, `mockito-junit-jupiter:5.14.2`, `javafx-maven-plugin:0.0.8`, `maven-dependency-plugin`) in `pom.xml`
+- [X] T003 [P] Configure rolling file and console logging using `${chesslan.logs.dir}` property in `src/main/resources/logback.xml`
+- [X] T004 [P] Create project skill `java-architecture` defining Clean Architecture 4-layer boundaries and MVVM rules in `.agents/skills/java-architecture/SKILL.md`
+- [X] T005 [P] Create project skill `java-networking` defining 4-byte TCP JSON framing, UDP LAN discovery, and Radmin/VPN interface selection in `.agents/skills/java-networking/SKILL.md`
+- [X] T006 [P] Create project skill `chess-domain-logic` defining `ChessEnginePort` usage, SAN/FEN/PGN rules, and replay determinism in `.agents/skills/chess-domain-logic/SKILL.md`
+- [X] T007 [P] Create project skill `javafx-design-system` defining ChessLAN Light/Dark CSS tokens, FXML conventions, and JavaFX board interaction patterns in `.agents/skills/javafx-design-system/SKILL.md`
+- [X] T008 [P] Create project skill `java-testing` defining JUnit 5, Mockito, TCP loopback, and temporary SQLite testing conventions in `.agents/skills/java-testing/SKILL.md`
+- [X] T009 [P] Create project skill `desktop-packaging` defining non-modular `jlink` + `jpackage` workflows for Linux and Windows in `.agents/skills/desktop-packaging/SKILL.md`
 
 ---
 
@@ -43,23 +43,23 @@ description: "Actionable, dependency-ordered task list for ChessLAN Phase 1 (MVP
 
 ### Tests for Foundational Chess Engine & Platform Paths
 
-- [ ] T010 [P] Write JUnit 5 tests verifying XDG Linux, Windows AppData, and `-Dchesslan.data.dir` override resolution in `src/test/java/com/chesslan/infrastructure/platform/OsAppPathsTest.java`
-- [ ] T011 [P] Write JUnit 5 tests covering legal/illegal moves, castling, en passant, promotion, check, checkmate, stalemate, insufficient material, threefold repetition, 50-move rule, and PGN export in `src/test/java/com/chesslan/infrastructure/chess/ChessLibEngineAdapterTest.java`
+- [X] T010 [P] Write JUnit 5 tests verifying XDG Linux, Windows AppData, and `-Dchesslan.data.dir` override resolution in `src/test/java/com/chesslan/infrastructure/platform/OsAppPathsTest.java`
+- [X] T011 [P] Write JUnit 5 tests covering legal/illegal moves, castling, en passant, promotion, check, checkmate, stalemate, insufficient material, threefold repetition, 50-move rule, and PGN export in `src/test/java/com/chesslan/infrastructure/chess/ChessLibEngineAdapterTest.java`
 
 ### Implementation for Foundational Core
 
-- [ ] T012 [P] Create domain enums (`PieceColor`, `ColorPreference`, `ThemeMode`, `SessionStatus`, `LobbyStatus`, `AdapterKind`, `PromotionPiece`, `GameResult`, `TerminationReason`) in `src/main/java/com/chesslan/domain/model/DomainEnums.java`
-- [ ] T013 [P] Create domain value objects (`PlayerProfile` with `displayName` 1..32 trimmed non-blank validation, `NetworkAdapterInfo`, `ParticipantInfo`, `MoveRecord`, `GameOutcome`) in `src/main/java/com/chesslan/domain/model/`
-- [ ] T014 [P] Create domain chess rules contract (`ChessEnginePort`, `ChessPositionState`, `LegalMoveOption`, `MoveValidationResult`, `PgnMetadata`) in `src/main/java/com/chesslan/domain/rules/`
-- [ ] T015 [P] Create application port interfaces (`AppPathsPort`, `ProfileRepository`, `MatchRepository`, `MatchHostTransportPort`, `MatchClientTransportPort`, `DiscoveryPort`, `NetworkInterfacePort`) in `src/main/java/com/chesslan/application/port/`
-- [ ] T016 Implement `OsAppPaths` following Linux XDG (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`), Windows (`LOCALAPPDATA`, `APPDATA`), and `-Dchesslan.data.dir` override in `src/main/java/com/chesslan/infrastructure/platform/OsAppPaths.java`
-- [ ] T017 Create initial SQLite schema migration (`schema_migrations`, `player_profile`, `matches`, `match_moves`, indexes) in `src/main/resources/db/migrations/V1__init.sql`
-- [ ] T018 Implement `SqliteConnectionFactory` (WAL mode, `foreign_keys=ON`, `busy_timeout=5000`) and `SqliteSchemaMigrator` in `src/main/java/com/chesslan/infrastructure/persistence/`
-- [ ] T019 Implement `ChessLibEngineAdapter` wrapping `com.github.bhlangonijr.chesslib.Board` and PGN generation behind `ChessEnginePort` in `src/main/java/com/chesslan/infrastructure/chess/ChessLibEngineAdapter.java`
-- [ ] T020 [P] Create Design System CSS token stylesheets for Dark and Light themes plus shared layout rules in `src/main/resources/css/tokens-dark.css`, `src/main/resources/css/tokens-light.css`, and `src/main/resources/css/app.css`
-- [ ] T021 [P] Add chess piece vector/high-DPI assets (white/black K, Q, R, B, N, P) and application icon in `src/main/resources/assets/pieces/` and `src/main/resources/assets/icon.png`
-- [ ] T022 Implement `ThemeManager` (runtime `DARK`/`LIGHT` switching) and `SceneNavigator` in `src/main/java/com/chesslan/presentation/theme/ThemeManager.java` and `src/main/java/com/chesslan/presentation/navigation/SceneNavigator.java`
-- [ ] T023 Implement `AppContext` (manual DI wiring), `ChessLanApp` (`javafx.application.Application` with global `stop()` / `Stage.setOnCloseRequest` hook releasing active TCP servers, client sockets, UDP discovery, and executors across all screens), and non-JavaFX `ChessLanLauncher` entrypoint in `src/main/java/com/chesslan/app/`
+- [X] T012 [P] Create domain enums (`PieceColor`, `ColorPreference`, `ThemeMode`, `SessionStatus`, `LobbyStatus`, `AdapterKind`, `PromotionPiece`, `GameResult`, `TerminationReason`) in `src/main/java/com/chesslan/domain/model/DomainEnums.java`
+- [X] T013 [P] Create domain value objects (`PlayerProfile` with `displayName` 1..32 trimmed non-blank validation, `NetworkAdapterInfo`, `ParticipantInfo`, `MoveRecord`, `GameOutcome`) in `src/main/java/com/chesslan/domain/model/`
+- [X] T014 [P] Create domain chess rules contract (`ChessEnginePort`, `ChessPositionState`, `LegalMoveOption`, `MoveValidationResult`, `PgnMetadata`) in `src/main/java/com/chesslan/domain/rules/`
+- [X] T015 [P] Create application port interfaces (`AppPathsPort`, `ProfileRepository`, `MatchRepository`, `MatchHostTransportPort`, `MatchClientTransportPort`, `DiscoveryPort`, `NetworkInterfacePort`) in `src/main/java/com/chesslan/application/port/`
+- [X] T016 Implement `OsAppPaths` following Linux XDG (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`), Windows (`LOCALAPPDATA`, `APPDATA`), and `-Dchesslan.data.dir` override in `src/main/java/com/chesslan/infrastructure/platform/OsAppPaths.java`
+- [X] T017 Create initial SQLite schema migration (`schema_migrations`, `player_profile`, `matches`, `match_moves`, indexes) in `src/main/resources/db/migrations/V1__init.sql`
+- [X] T018 Implement `SqliteConnectionFactory` (WAL mode, `foreign_keys=ON`, `busy_timeout=5000`) and `SqliteSchemaMigrator` in `src/main/java/com/chesslan/infrastructure/persistence/`
+- [X] T019 Implement `ChessLibEngineAdapter` wrapping `com.github.bhlangonijr.chesslib.Board` and PGN generation behind `ChessEnginePort` in `src/main/java/com/chesslan/infrastructure/chess/ChessLibEngineAdapter.java`
+- [X] T020 [P] Create Design System CSS token stylesheets for Dark and Light themes plus shared layout rules in `src/main/resources/css/tokens-dark.css`, `src/main/resources/css/tokens-light.css`, and `src/main/resources/css/app.css`
+- [X] T021 [P] Add chess piece vector/high-DPI assets (white/black K, Q, R, B, N, P) and application icon in `src/main/resources/assets/pieces/` and `src/main/resources/assets/icon.png`
+- [X] T022 Implement `ThemeManager` (runtime `DARK`/`LIGHT` switching) and `SceneNavigator` in `src/main/java/com/chesslan/presentation/theme/ThemeManager.java` and `src/main/java/com/chesslan/presentation/navigation/SceneNavigator.java`
+- [X] T023 Implement `AppContext` (manual DI wiring), `ChessLanApp` (`javafx.application.Application` with global `stop()` / `Stage.setOnCloseRequest` hook releasing active TCP servers, client sockets, UDP discovery, and executors across all screens), and non-JavaFX `ChessLanLauncher` entrypoint in `src/main/java/com/chesslan/app/`
 
 **Checkpoint**: Foundation ready — `mvn test` passes foundational tests and app window boots cleanly
 
@@ -73,15 +73,15 @@ description: "Actionable, dependency-ordered task list for ChessLAN Phase 1 (MVP
 
 ### Tests for User Story 1
 
-- [ ] T024 [P] [US1] Write JUnit 5 + Mockito unit tests for `ProfileUseCase` (blank name rejection, trim, max 32 chars, first-run default profile) in `src/test/java/com/chesslan/application/usecase/ProfileUseCaseTest.java`
-- [ ] T025 [P] [US1] Write SQLite integration test for `SqliteProfileRepository` load/update round-trip in `src/test/java/com/chesslan/infrastructure/persistence/SqliteProfileRepositoryTest.java`
+- [X] T024 [P] [US1] Write JUnit 5 + Mockito unit tests for `ProfileUseCase` (blank name rejection, trim, max 32 chars, first-run default profile) in `src/test/java/com/chesslan/application/usecase/ProfileUseCaseTest.java`
+- [X] T025 [P] [US1] Write SQLite integration test for `SqliteProfileRepository` load/update round-trip in `src/test/java/com/chesslan/infrastructure/persistence/SqliteProfileRepositoryTest.java`
 
 ### Implementation for User Story 1
 
-- [ ] T026 [US1] Implement `SqliteProfileRepository` persisting single-row `player_profile` (`id = 1`, `player_id`, `display_name`, `theme_mode`, `show_coordinates`, `preferred_interface`) in `src/main/java/com/chesslan/infrastructure/persistence/SqliteProfileRepository.java`
-- [ ] T027 [US1] Implement `ProfileUseCase` (`loadProfile`, `updateDisplayName`, `updatePreferences`, validation rules) in `src/main/java/com/chesslan/application/usecase/ProfileUseCase.java`
-- [ ] T028 [US1] Implement `HomeViewModel`, `HomeController`, and `HomeView.fxml` with first-run name prompt, active player badge, and navigation buttons (Create, Find, History, Settings, Exit) in `src/main/java/com/chesslan/presentation/screen/home/` and `src/main/resources/fxml/HomeView.fxml`
-- [ ] T029 [US1] Wire `ProfileUseCase` and `HomeView` as initial scene in `AppContext` and `ChessLanApp` in `src/main/java/com/chesslan/app/`
+- [X] T026 [US1] Implement `SqliteProfileRepository` persisting single-row `player_profile` (`id = 1`, `player_id`, `display_name`, `theme_mode`, `show_coordinates`, `preferred_interface`) in `src/main/java/com/chesslan/infrastructure/persistence/SqliteProfileRepository.java`
+- [X] T027 [US1] Implement `ProfileUseCase` (`loadProfile`, `updateDisplayName`, `updatePreferences`, validation rules) in `src/main/java/com/chesslan/application/usecase/ProfileUseCase.java`
+- [X] T028 [US1] Implement `HomeViewModel`, `HomeController`, and `HomeView.fxml` with first-run name prompt, active player badge, and navigation buttons (Create, Find, History, Settings, Exit) in `src/main/java/com/chesslan/presentation/screen/home/` and `src/main/resources/fxml/HomeView.fxml`
+- [X] T029 [US1] Wire `ProfileUseCase` and `HomeView` as initial scene in `AppContext` and `ChessLanApp` in `src/main/java/com/chesslan/app/`
 
 **Checkpoint**: User Story 1 fully functional and independently verifiable
 
@@ -95,19 +95,19 @@ description: "Actionable, dependency-ordered task list for ChessLAN Phase 1 (MVP
 
 ### Tests for User Story 2
 
-- [ ] T030 [P] [US2] Write JUnit 5 tests for `JsonFrameCodec` and `ProtocolValidator` (4-byte framing, `MAX_FRAME_BYTES = 65_536` rejection, `protocolVersion != 1` rejection, malformed JSON) in `src/test/java/com/chesslan/infrastructure/network/protocol/ProtocolCodecAndValidatorTest.java`
-- [ ] T031 [P] [US2] Write JUnit 5 + Mockito tests for `HostMatchUseCase` (matchName validation, port range 1024..65535, lobby lifecycle, safe cancel) in `src/test/java/com/chesslan/application/usecase/HostMatchUseCaseTest.java`
+- [X] T030 [P] [US2] Write JUnit 5 tests for `JsonFrameCodec` and `ProtocolValidator` (4-byte framing, `MAX_FRAME_BYTES = 65_536` rejection, `protocolVersion != 1` rejection, malformed JSON) in `src/test/java/com/chesslan/infrastructure/network/protocol/ProtocolCodecAndValidatorTest.java`
+- [X] T031 [P] [US2] Write JUnit 5 + Mockito tests for `HostMatchUseCase` (matchName validation, port range 1024..65535, lobby lifecycle, safe cancel) in `src/test/java/com/chesslan/application/usecase/HostMatchUseCaseTest.java`
 
 ### Implementation for User Story 2
 
-- [ ] T032 [P] [US2] Create `MatchConfig` and `MatchLobby` domain models (`lobbyId`, `matchName` 1..48 chars, `colorPreference`, `timeControlLabel = "UNLIMITED"`, `tcpPort` default `44555`, `LobbyStatus`) in `src/main/java/com/chesslan/domain/model/`
-- [ ] T033 [P] [US2] Create versioned protocol envelope and payload DTOs (`MessageEnvelope`, `MessageType`, `HelloPayload`, `WelcomePayload`, `JoinRejectedPayload`, `LobbyBeacon`, `ErrorPayload`) in `src/main/java/com/chesslan/infrastructure/network/protocol/`
-- [ ] T034 [US2] Implement `JsonFrameCodec` (4-byte big-endian length prefix + UTF-8 Jackson serialization, max 64 KiB guard) and `ProtocolValidator` in `src/main/java/com/chesslan/infrastructure/network/protocol/`
-- [ ] T035 [US2] Implement `NetworkInterfaceResolver` enumerating active IPv4 adapters (`PHYSICAL_LAN`, `VIRTUAL_VPN` such as Radmin `26.x.x.x`/ZeroTier/Hamachi/Tailscale, broadcast addresses) in `src/main/java/com/chesslan/infrastructure/network/discovery/NetworkInterfaceResolver.java`
-- [ ] T036 [US2] Implement `TcpHostServer` binding `0.0.0.0:<port>` with `SO_REUSEADDR`, single-client slot enforcement (`ROOM_FULL` for 3rd player), and deterministic shutdown in `src/main/java/com/chesslan/infrastructure/network/tcp/TcpHostServer.java`
-- [ ] T037 [US2] Implement UDP beacon broadcaster (`port 44556`, every `2_000 ms` while `WAITING_FOR_PLAYER`, directed subnet broadcast) in `src/main/java/com/chesslan/infrastructure/network/discovery/UdpDiscoveryService.java`
-- [ ] T038 [US2] Implement `HostMatchUseCase` coordinating `TcpHostServer`, `UdpDiscoveryService`, and `NetworkInterfaceResolver` in `src/main/java/com/chesslan/application/usecase/HostMatchUseCase.java`
-- [ ] T039 [US2] Implement `CreateMatchViewModel`, `CreateMatchController`, and `CreateMatchView.fxml` (color selector, adapter dropdown, "Sem relógio" badge, waiting panel displaying both selected interface IP as primary copyable `IP:Port` and detected primary local LAN IP when distinct, plus cancel action) in `src/main/java/com/chesslan/presentation/screen/creatematch/` and `src/main/resources/fxml/CreateMatchView.fxml`
+- [X] T032 [P] [US2] Create `MatchConfig` and `MatchLobby` domain models (`lobbyId`, `matchName` 1..48 chars, `colorPreference`, `timeControlLabel = "UNLIMITED"`, `tcpPort` default `44555`, `LobbyStatus`) in `src/main/java/com/chesslan/domain/model/`
+- [X] T033 [P] [US2] Create versioned protocol envelope and payload DTOs (`MessageEnvelope`, `MessageType`, `HelloPayload`, `WelcomePayload`, `JoinRejectedPayload`, `LobbyBeacon`, `ErrorPayload`) in `src/main/java/com/chesslan/infrastructure/network/protocol/`
+- [X] T034 [US2] Implement `JsonFrameCodec` (4-byte big-endian length prefix + UTF-8 Jackson serialization, max 64 KiB guard) and `ProtocolValidator` in `src/main/java/com/chesslan/infrastructure/network/protocol/`
+- [X] T035 [US2] Implement `NetworkInterfaceResolver` enumerating active IPv4 adapters (`PHYSICAL_LAN`, `VIRTUAL_VPN` such as Radmin `26.x.x.x`/ZeroTier/Hamachi/Tailscale, broadcast addresses) in `src/main/java/com/chesslan/infrastructure/network/discovery/NetworkInterfaceResolver.java`
+- [X] T036 [US2] Implement `TcpHostServer` binding `0.0.0.0:<port>` with `SO_REUSEADDR`, single-client slot enforcement (`ROOM_FULL` for 3rd player), and deterministic shutdown in `src/main/java/com/chesslan/infrastructure/network/tcp/TcpHostServer.java`
+- [X] T037 [US2] Implement UDP beacon broadcaster (`port 44556`, every `2_000 ms` while `WAITING_FOR_PLAYER`, directed subnet broadcast) in `src/main/java/com/chesslan/infrastructure/network/discovery/UdpDiscoveryService.java`
+- [X] T038 [US2] Implement `HostMatchUseCase` coordinating `TcpHostServer`, `UdpDiscoveryService`, and `NetworkInterfaceResolver` in `src/main/java/com/chesslan/application/usecase/HostMatchUseCase.java`
+- [X] T039 [US2] Implement `CreateMatchViewModel`, `CreateMatchController`, and `CreateMatchView.fxml` (color selector, adapter dropdown, "Sem relógio" badge, waiting panel displaying both selected interface IP as primary copyable `IP:Port` and detected primary local LAN IP when distinct, plus cancel action) in `src/main/java/com/chesslan/presentation/screen/creatematch/` and `src/main/resources/fxml/CreateMatchView.fxml`
 
 **Checkpoint**: User Story 2 functional — host creates lobby, advertises over LAN, displays selected VPN/LAN IP:Port, and cancels cleanly
 
@@ -121,14 +121,14 @@ description: "Actionable, dependency-ordered task list for ChessLAN Phase 1 (MVP
 
 ### Tests for User Story 3
 
-- [ ] T040 [P] [US3] Write TCP loopback integration test verifying `HELLO`/`WELCOME` handshake, `RANDOM` color assignment, invalid port/unreachable host error handling, and `ROOM_FULL` rejection for 3rd client in `src/test/java/com/chesslan/infrastructure/network/tcp/TcpHandshakeIntegrationTest.java`
+- [X] T040 [P] [US3] Write TCP loopback integration test verifying `HELLO`/`WELCOME` handshake, `RANDOM` color assignment, invalid port/unreachable host error handling, and `ROOM_FULL` rejection for 3rd client in `src/test/java/com/chesslan/infrastructure/network/tcp/TcpHandshakeIntegrationTest.java`
 
 ### Implementation for User Story 3
 
-- [ ] T041 [US3] Complete `UdpDiscoveryService` listener mode (`port 44556`, `6_000 ms` stale-lobby expiration, thread-safe lobby list updates) in `src/main/java/com/chesslan/infrastructure/network/discovery/UdpDiscoveryService.java`
-- [ ] T042 [US3] Implement `TcpClientConnection` with `CONNECT_TIMEOUT_MS = 5_000`, `HANDSHAKE_TIMEOUT_MS = 5_000`, `HELLO` dispatch, and clean error callbacks in `src/main/java/com/chesslan/infrastructure/network/tcp/TcpClientConnection.java`
-- [ ] T043 [US3] Implement `JoinMatchUseCase` (discover lobbies, validate manual IP/port, connect, resolve definitive White/Black pairing from `WELCOME`) in `src/main/java/com/chesslan/application/usecase/JoinMatchUseCase.java`
-- [ ] T044 [US3] Implement `FindMatchViewModel`, `FindMatchController`, and `FindMatchView.fxml` (live LAN lobby table + manual `IP:Port` panel for Radmin VPN / virtual LANs + clear connection status/errors) in `src/main/java/com/chesslan/presentation/screen/findmatch/` and `src/main/resources/fxml/FindMatchView.fxml`
+- [X] T041 [US3] Complete `UdpDiscoveryService` listener mode (`port 44556`, `6_000 ms` stale-lobby expiration, thread-safe lobby list updates) in `src/main/java/com/chesslan/infrastructure/network/discovery/UdpDiscoveryService.java`
+- [X] T042 [US3] Implement `TcpClientConnection` with `CONNECT_TIMEOUT_MS = 5_000`, `HANDSHAKE_TIMEOUT_MS = 5_000`, `HELLO` dispatch, and clean error callbacks in `src/main/java/com/chesslan/infrastructure/network/tcp/TcpClientConnection.java`
+- [X] T043 [US3] Implement `JoinMatchUseCase` (discover lobbies, validate manual IP/port, connect, resolve definitive White/Black pairing from `WELCOME`) in `src/main/java/com/chesslan/application/usecase/JoinMatchUseCase.java`
+- [X] T044 [US3] Implement `FindMatchViewModel`, `FindMatchController`, and `FindMatchView.fxml` (live LAN lobby table + manual `IP:Port` panel for Radmin VPN / virtual LANs + clear connection status/errors) in `src/main/java/com/chesslan/presentation/screen/findmatch/` and `src/main/resources/fxml/FindMatchView.fxml`
 
 **Checkpoint**: Host and Client can pair over LAN discovery or manual `IP:Port` (Radmin VPN compatible) and transition to the Game screen
 
@@ -142,18 +142,18 @@ description: "Actionable, dependency-ordered task list for ChessLAN Phase 1 (MVP
 
 ### Tests for User Story 4
 
-- [ ] T045 [P] [US4] Write JUnit 5 tests for `GameSession` state machine (turn ownership, `expectedPly` stale rejection, single pending draw offer, draw refusal cooldown at same ply, serialized concurrent mate vs resign) in `src/test/java/com/chesslan/domain/model/GameSessionTest.java`
-- [ ] T046 [P] [US4] Write TCP loopback integration test for full synchronized match flow (`MOVE_REQUEST`/`MOVE_ACCEPTED`/`MOVE_REJECTED`, `DRAW_OFFER`/`DRAW_RESPONSE`, `RESIGN`, `GAME_ENDED`, `PING`/`PONG` heartbeat timeout, and loopback move-reflection latency `< 300 ms` assertion) in `src/test/java/com/chesslan/infrastructure/network/tcp/TcpMatchSyncIntegrationTest.java`
+- [X] T045 [P] [US4] Write JUnit 5 tests for `GameSession` state machine (turn ownership, `expectedPly` stale rejection, single pending draw offer, draw refusal cooldown at same ply, serialized concurrent mate vs resign) in `src/test/java/com/chesslan/domain/model/GameSessionTest.java`
+- [X] T046 [P] [US4] Write TCP loopback integration test for full synchronized match flow (`MOVE_REQUEST`/`MOVE_ACCEPTED`/`MOVE_REJECTED`, `DRAW_OFFER`/`DRAW_RESPONSE`, `RESIGN`, `GAME_ENDED`, `PING`/`PONG` heartbeat timeout, and loopback move-reflection latency `< 300 ms` assertion) in `src/test/java/com/chesslan/infrastructure/network/tcp/TcpMatchSyncIntegrationTest.java`
 
 ### Implementation for User Story 4
 
-- [ ] T047 [P] [US4] Create gameplay protocol DTOs (`MoveRequestPayload`, `MoveAcceptedPayload`, `MoveRejectedPayload`, `DrawOfferPayload`, `DrawResponsePayload`, `ResignPayload`, `GameEndedPayload`, `PingPongPayload`) in `src/main/java/com/chesslan/infrastructure/network/protocol/`
-- [ ] T048 [US4] Implement `GameSession` domain aggregate with serialized transition rules, legal move lookup delegation, draw offer cooldown, and `GameOutcome` creation in `src/main/java/com/chesslan/domain/model/GameSession.java`
-- [ ] T049 [US4] Implement `HeartbeatMonitor` (`PING` every `5_000 ms`, `INACTIVITY_TIMEOUT_MS = 15_000` disconnect trigger) in `src/main/java/com/chesslan/infrastructure/network/tcp/HeartbeatMonitor.java`
-- [ ] T050 [US4] Implement `ActiveMatchUseCase` (host single-threaded session executor validating client/local moves, draw offers, resignations, disconnect termination, and broadcasting official state; client projection updates including local `DISCONNECT_TIMEOUT` synthesis when `HeartbeatMonitor` times out before `GAME_ENDED`) in `src/main/java/com/chesslan/application/usecase/ActiveMatchUseCase.java`
-- [ ] T051 [P] [US4] Implement `ChessBoardView` custom JavaFX control (8x8 `GridPane` + drag overlay `Pane`, orientation flip, toggleable coordinates, selection highlight, legal dots/capture rings, last-move highlight, king-in-check radial alert, click-to-move & smooth drag-and-drop) in `src/main/java/com/chesslan/presentation/component/ChessBoardView.java`
-- [ ] T052 [P] [US4] Implement `PromotionDialog`, `MoveListPanel`, and `PlayerBar` reusable JavaFX components in `src/main/java/com/chesslan/presentation/component/`
-- [ ] T053 [US4] Implement `GameViewModel`, `GameController`, and `GameView.fxml` (responsive 2-column layout, turn & connection badges, Draw Offer prompt banner, Resign confirmation, window-close confirmation during active match, end-of-game summary modal) in `src/main/java/com/chesslan/presentation/screen/game/` and `src/main/resources/fxml/GameView.fxml`
+- [X] T047 [P] [US4] Create gameplay protocol DTOs (`MoveRequestPayload`, `MoveAcceptedPayload`, `MoveRejectedPayload`, `DrawOfferPayload`, `DrawResponsePayload`, `ResignPayload`, `GameEndedPayload`, `PingPongPayload`) in `src/main/java/com/chesslan/infrastructure/network/protocol/`
+- [X] T048 [US4] Implement `GameSession` domain aggregate with serialized transition rules, legal move lookup delegation, draw offer cooldown, and `GameOutcome` creation in `src/main/java/com/chesslan/domain/model/GameSession.java`
+- [X] T049 [US4] Implement `HeartbeatMonitor` (`PING` every `5_000 ms`, `INACTIVITY_TIMEOUT_MS = 15_000` disconnect trigger) in `src/main/java/com/chesslan/infrastructure/network/tcp/HeartbeatMonitor.java`
+- [X] T050 [US4] Implement `ActiveMatchUseCase` (host single-threaded session executor validating client/local moves, draw offers, resignations, disconnect termination, and broadcasting official state; client projection updates including local `DISCONNECT_TIMEOUT` synthesis when `HeartbeatMonitor` times out before `GAME_ENDED`) in `src/main/java/com/chesslan/application/usecase/ActiveMatchUseCase.java`
+- [X] T051 [P] [US4] Implement `ChessBoardView` custom JavaFX control (8x8 `GridPane` + drag overlay `Pane`, orientation flip, toggleable coordinates, selection highlight, legal dots/capture rings, last-move highlight, king-in-check radial alert, click-to-move & smooth drag-and-drop) in `src/main/java/com/chesslan/presentation/component/ChessBoardView.java`
+- [X] T052 [P] [US4] Implement `PromotionDialog`, `MoveListPanel`, and `PlayerBar` reusable JavaFX components in `src/main/java/com/chesslan/presentation/component/`
+- [X] T053 [US4] Implement `GameViewModel`, `GameController`, and `GameView.fxml` (responsive 2-column layout, turn & connection badges, Draw Offer prompt banner, Resign confirmation, window-close confirmation during active match, end-of-game summary modal) in `src/main/java/com/chesslan/presentation/screen/game/` and `src/main/resources/fxml/GameView.fxml`
 
 **Checkpoint**: Complete 2-player multiplayer matches work end-to-end with authoritative host validation
 
@@ -167,15 +167,15 @@ description: "Actionable, dependency-ordered task list for ChessLAN Phase 1 (MVP
 
 ### Tests for User Story 5
 
-- [ ] T054 [P] [US5] Write SQLite integration tests for `SqliteMatchRepository` (atomic save of `matches` + `match_moves`, `INSERT OR IGNORE` idempotency on duplicate `match_id`, `findAllOrderedByDateDesc`, `findById` offline replay reconstruction) in `src/test/java/com/chesslan/infrastructure/persistence/SqliteMatchRepositoryTest.java`
-- [ ] T055 [P] [US5] Write JUnit 5 + Mockito unit tests for `HistoryUseCase` verifying 0-move games are not saved and >=1-move games trigger idempotent save + replay step navigation in `src/test/java/com/chesslan/application/usecase/HistoryUseCaseTest.java`
+- [X] T054 [P] [US5] Write SQLite integration tests for `SqliteMatchRepository` (atomic save of `matches` + `match_moves`, `INSERT OR IGNORE` idempotency on duplicate `match_id`, `findAllOrderedByDateDesc`, `findById` offline replay reconstruction) in `src/test/java/com/chesslan/infrastructure/persistence/SqliteMatchRepositoryTest.java`
+- [X] T055 [P] [US5] Write JUnit 5 + Mockito unit tests for `HistoryUseCase` verifying 0-move games are not saved and >=1-move games trigger idempotent save + replay step navigation in `src/test/java/com/chesslan/application/usecase/HistoryUseCaseTest.java`
 
 ### Implementation for User Story 5
 
-- [ ] T056 [P] [US5] Create `StoredMatch` and `MatchSummary` domain models in `src/main/java/com/chesslan/domain/model/`
-- [ ] T057 [US5] Implement `SqliteMatchRepository` with transactional `INSERT OR IGNORE` idempotent persistence and offline queries in `src/main/java/com/chesslan/infrastructure/persistence/SqliteMatchRepository.java`
-- [ ] T058 [US5] Implement `HistoryUseCase` (`saveFinishedMatchIfPlayed` enforcing `moves.size() >= 1`, `listMatches`, `loadMatchForReplay`) and hook automatic idempotent persistence into `ActiveMatchUseCase` on both host and client (including local `DISCONNECT_TIMEOUT` termination when `moves.size() >= 1`) in `src/main/java/com/chesslan/application/usecase/HistoryUseCase.java` and `src/main/java/com/chesslan/application/usecase/ActiveMatchUseCase.java`
-- [ ] T059 [US5] Implement `HistoryReplayViewModel`, `HistoryReplayController`, and `HistoryReplayView.fxml` (offline match list, metadata header, read-only `ChessBoardView`, clickable `MoveListPanel`, `|<<`, `<`, `>`, `>>|` controls and keyboard arrow navigation) in `src/main/java/com/chesslan/presentation/screen/history/` and `src/main/resources/fxml/HistoryReplayView.fxml`
+- [X] T056 [P] [US5] Create `StoredMatch` and `MatchSummary` domain models in `src/main/java/com/chesslan/domain/model/`
+- [X] T057 [US5] Implement `SqliteMatchRepository` with transactional `INSERT OR IGNORE` idempotent persistence and offline queries in `src/main/java/com/chesslan/infrastructure/persistence/SqliteMatchRepository.java`
+- [X] T058 [US5] Implement `HistoryUseCase` (`saveFinishedMatchIfPlayed` enforcing `moves.size() >= 1`, `listMatches`, `loadMatchForReplay`) and hook automatic idempotent persistence into `ActiveMatchUseCase` on both host and client (including local `DISCONNECT_TIMEOUT` termination when `moves.size() >= 1`) in `src/main/java/com/chesslan/application/usecase/HistoryUseCase.java` and `src/main/java/com/chesslan/application/usecase/ActiveMatchUseCase.java`
+- [X] T059 [US5] Implement `HistoryReplayViewModel`, `HistoryReplayController`, and `HistoryReplayView.fxml` (offline match list, metadata header, read-only `ChessBoardView`, clickable `MoveListPanel`, `|<<`, `<`, `>`, `>>|` controls and keyboard arrow navigation) in `src/main/java/com/chesslan/presentation/screen/history/` and `src/main/resources/fxml/HistoryReplayView.fxml`
 
 **Checkpoint**: MVP Core Complete — two machines play, disconnect/finish, and replay matches offline from independent SQLite databases
 
@@ -189,8 +189,8 @@ description: "Actionable, dependency-ordered task list for ChessLAN Phase 1 (MVP
 
 ### Implementation for User Story 6
 
-- [ ] T060 [US6] Implement `SettingsViewModel`, `SettingsController`, and `SettingsView.fxml` (display name input, Light/Dark theme toggle wired to `ThemeManager`, show-coordinates toggle, preferred network adapter selector) in `src/main/java/com/chesslan/presentation/screen/settings/` and `src/main/resources/fxml/SettingsView.fxml`
-- [ ] T061 [US6] Apply persisted `PlayerProfile` preferences (`themeMode`, `showCoordinates`, `preferredNetworkInterface`) on startup and when creating matches/opening board views in `src/main/java/com/chesslan/app/ChessLanApp.java` and `src/main/java/com/chesslan/presentation/screen/creatematch/CreateMatchViewModel.java`
+- [X] T060 [US6] Implement `SettingsViewModel`, `SettingsController`, and `SettingsView.fxml` (display name input, Light/Dark theme toggle wired to `ThemeManager`, show-coordinates toggle, preferred network adapter selector) in `src/main/java/com/chesslan/presentation/screen/settings/` and `src/main/resources/fxml/SettingsView.fxml`
+- [X] T061 [US6] Apply persisted `PlayerProfile` preferences (`themeMode`, `showCoordinates`, `preferredNetworkInterface`) on startup and when creating matches/opening board views in `src/main/java/com/chesslan/app/ChessLanApp.java` and `src/main/java/com/chesslan/presentation/screen/creatematch/CreateMatchViewModel.java`
 
 **Checkpoint**: All Phase 1 MVP User Stories (`US1`–`US6`) complete and verified
 
@@ -200,11 +200,11 @@ description: "Actionable, dependency-ordered task list for ChessLAN Phase 1 (MVP
 
 **Purpose**: Architectural boundary enforcement, native `jpackage` installers for Linux and Windows, manual cross-OS/VPN test guide, and full quickstart validation
 
-- [ ] T062 [P] Write automated architectural boundary test enforcing all Clean Architecture rules: `com.chesslan.domain.*` has zero references to `javafx.*`, `java.sql.*`, `java.net.*`, `chesslib`, or `jackson`; `com.chesslan.application.*` has zero references to `javafx.*` or `com.chesslan.infrastructure.*`; and `com.chesslan.presentation.*` has zero references to `java.sql.*`, `java.net.*`, or `com.chesslan.infrastructure.*` in `src/test/java/com/chesslan/domain/ArchitectureBoundaryTest.java`
-- [ ] T063 [P] Create Linux `jlink` + `jpackage` packaging script (`.deb`/`.rpm`/app-image) with explicit `PATH_TO_FX_JMODS` validation and clear error instructions in `packaging/linux/package-linux.sh`
-- [ ] T064 [P] Create Windows `jlink` + `jpackage` packaging script (`.msi`/`.exe`/app-image) with explicit `PATH_TO_FX_JMODS` validation and WiX/app-image guidance in `packaging/windows/package-windows.ps1`
-- [ ] T065 [P] Document cross-OS manual test script for Windows ↔ Linux LAN and Radmin VPN / virtual LAN validation in `docs/manual-cross-os-vpn-tests.md`
-- [ ] T066 Run full automated test suite (`mvn test`), verify Linux `jpackage` build if `jmods` are present, and execute end-to-end validation steps in `specs/001-chesslan-mvp/quickstart.md`
+- [X] T062 [P] Write automated architectural boundary test enforcing all Clean Architecture rules: `com.chesslan.domain.*` has zero references to `javafx.*`, `java.sql.*`, `java.net.*`, `chesslib`, or `jackson`; `com.chesslan.application.*` has zero references to `javafx.*` or `com.chesslan.infrastructure.*`; and `com.chesslan.presentation.*` has zero references to `java.sql.*`, `java.net.*`, or `com.chesslan.infrastructure.*` in `src/test/java/com/chesslan/domain/ArchitectureBoundaryTest.java`
+- [X] T063 [P] Create Linux `jlink` + `jpackage` packaging script (`.deb`/`.rpm`/app-image) with explicit `PATH_TO_FX_JMODS` validation and clear error instructions in `packaging/linux/package-linux.sh`
+- [X] T064 [P] Create Windows `jlink` + `jpackage` packaging script (`.msi`/`.exe`/app-image) with explicit `PATH_TO_FX_JMODS` validation and WiX/app-image guidance in `packaging/windows/package-windows.ps1`
+- [X] T065 [P] Document cross-OS manual test script for Windows ↔ Linux LAN and Radmin VPN / virtual LAN validation in `docs/manual-cross-os-vpn-tests.md`
+- [X] T066 Run full automated test suite (`mvn test`), verify Linux `jpackage` build if `jmods` are present, and execute end-to-end validation steps in `specs/001-chesslan-mvp/quickstart.md`
 
 ---
 

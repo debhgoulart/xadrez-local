@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.chesslan.presentation.screen.settings.SettingsController"
+            styleClass="app-canvas">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <padding><Insets top="20" right="28" bottom="8" left="28"/></padding>
+            <Button text="← Voltar" onAction="#handleBackHome"/>
+            <Label text="Configurações" styleClass="title-display"/>
+        </HBox>
+    </top>
+
+    <center>
+        <StackPane>
+            <padding><Insets top="12" right="28" bottom="28" left="28"/></padding>
+
+            <VBox styleClass="card" spacing="18" maxWidth="560" maxHeight="480">
+                <VBox spacing="6">
+                    <Label text="Nome do jogador" styleClass="text-primary"/>
+                    <TextField fx:id="displayNameField"/>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Label text="Tema da interface" styleClass="text-primary"/>
+                    <fx:define><ToggleGroup fx:id="themeGroup"/></fx:define>
+                    <HBox spacing="10">
+                        <ToggleButton fx:id="darkToggle" text="Tema Escuro" toggleGroup="$themeGroup" styleClass="segmented-toggle"/>
+                        <ToggleButton fx:id="lightToggle" text="Tema Claro" toggleGroup="$themeGroup" styleClass="segmented-toggle"/>
+                    </HBox>
+                </VBox>
+
+                <CheckBox fx:id="coordinatesCheck" text="Exibir coordenadas (a–h, 1–8) no tabuleiro"/>
+
+                <VBox spacing="6">
+                    <Label text="Interface de rede preferida (LAN / Radmin VPN)" styleClass="text-primary"/>
+                    <ComboBox fx:id="adapterCombo" maxWidth="Infinity"/>
+                </VBox>
+
+                <Label fx:id="feedbackLabel" styleClass="text-success"/>
+                <Label fx:id="errorLabel" styleClass="text-error"/>
+
+                <HBox alignment="CENTER_RIGHT" spacing="12">
+                    <Button text="Voltar" onAction="#handleBackHome"/>
+                    <Button text="Salvar Configurações" styleClass="btn-primary" onAction="#handleSave"/>
+                </HBox>
+            </VBox>
+        </StackPane>
+    </center>
+</BorderPane>

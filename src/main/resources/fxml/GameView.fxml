@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.chesslan.presentation.component.PlayerBar?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.chesslan.presentation.screen.game.GameController"
+            styleClass="app-canvas">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <padding><Insets top="14" right="24" bottom="6" left="24"/></padding>
+            <Button fx:id="backToMenuButton" text="← Menu" onAction="#handleBackHome"/>
+            <Label fx:id="matchTitleLabel" styleClass="title-section" HBox.hgrow="ALWAYS"/>
+            <Label text="Sem relógio" styleClass="badge"/>
+            <Label fx:id="connectionBadgeLabel" styleClass="badge"/>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="20">
+            <padding><Insets top="8" right="24" bottom="20" left="24"/></padding>
+
+            <!-- Board Column (~68%) -->
+            <VBox spacing="10" HBox.hgrow="ALWAYS" alignment="CENTER">
+                <PlayerBar fx:id="opponentBar" maxWidth="640"/>
+                <StackPane fx:id="boardHostPane" VBox.vgrow="ALWAYS" maxWidth="640" minHeight="360"/>
+                <PlayerBar fx:id="localPlayerBar" maxWidth="640"/>
+            </VBox>
+
+            <!-- Side Panel (~32%) -->
+            <VBox styleClass="card" spacing="12" prefWidth="330" minWidth="300" maxWidth="380">
+                <VBox styleClass="elevated-panel" spacing="4">
+                    <Label text="Turno atual" styleClass="text-caption"/>
+                    <Label fx:id="turnStatusLabel" styleClass="title-section"/>
+                </VBox>
+
+                <!-- Incoming Draw Offer Banner -->
+                <VBox fx:id="drawOfferBanner" styleClass="banner-draw-offer" spacing="8">
+                    <Label fx:id="drawOfferTextLabel" styleClass="text-warning" wrapText="true"/>
+                    <HBox spacing="8">
+                        <Button text="Aceitar Empate" styleClass="btn-primary" maxWidth="Infinity"
+                                HBox.hgrow="ALWAYS" onAction="#handleAcceptDraw"/>
+                        <Button text="Recusar" maxWidth="Infinity"
+                                HBox.hgrow="ALWAYS" onAction="#handleDeclineDraw"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Match Result Summary -->
+                <VBox fx:id="resultCard" styleClass="elevated-panel" spacing="10">
+                    <Label text="Resultado Final" styleClass="text-caption"/>
+                    <Label fx:id="resultBannerLabel" styleClass="title-section" wrapText="true"/>
+                    <HBox spacing="8">
+                        <Button text="Ver Histórico" styleClass="btn-primary" maxWidth="Infinity"
+                                HBox.hgrow="ALWAYS" onAction="#handleOpenHistory"/>
+                        <Button text="Menu Inicial" maxWidth="Infinity"
+                                HBox.hgrow="ALWAYS" onAction="#handleBackHome"/>
+                    </HBox>
+                </VBox>
+
+                <Label text="Histórico de Lances" styleClass="text-primary"/>
+                <VBox fx:id="moveListHostPane" VBox.vgrow="ALWAYS"/>
+
+                <Label fx:id="feedbackLabel" styleClass="text-warning" wrapText="true"/>
+
+                <HBox spacing="10">
+                    <Button fx:id="offerDrawButton" text="Propor Empate" maxWidth="Infinity"
+                            HBox.hgrow="ALWAYS" onAction="#handleOfferDraw"/>
+                    <Button fx:id="resignButton" text="Abandonar" styleClass="btn-danger" maxWidth="Infinity"
+                            HBox.hgrow="ALWAYS" onAction="#handleResign"/>
+                </HBox>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

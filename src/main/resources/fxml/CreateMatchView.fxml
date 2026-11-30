@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.chesslan.presentation.screen.creatematch.CreateMatchController"
+            styleClass="app-canvas">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <padding><Insets top="20" right="28" bottom="8" left="28"/></padding>
+            <Button text="← Voltar" onAction="#handleBackHome"/>
+            <Label text="Criar Partida" styleClass="title-display"/>
+        </HBox>
+    </top>
+
+    <center>
+        <StackPane>
+            <padding><Insets top="12" right="28" bottom="28" left="28"/></padding>
+
+            <!-- Host Configuration Card -->
+            <VBox fx:id="configCard" styleClass="card" spacing="16" maxWidth="620" maxHeight="560">
+                <VBox spacing="6">
+                    <Label text="Nome da partida" styleClass="text-primary"/>
+                    <TextField fx:id="matchNameField" promptText="Ex.: Amistoso Radmin"/>
+                </VBox>
+
+                <HBox spacing="16">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="Seu nome" styleClass="text-primary"/>
+                        <TextField fx:id="hostNameField"/>
+                    </VBox>
+                    <VBox spacing="6" prefWidth="150">
+                        <Label text="Porta TCP" styleClass="text-primary"/>
+                        <TextField fx:id="portField"/>
+                    </VBox>
+                </HBox>
+
+                <HBox spacing="16" alignment="CENTER_LEFT">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="Escolha sua cor" styleClass="text-primary"/>
+                        <fx:define><ToggleGroup fx:id="colorGroup"/></fx:define>
+                        <HBox spacing="8">
+                            <ToggleButton fx:id="whiteToggle" text="Brancas" toggleGroup="$colorGroup" styleClass="segmented-toggle"/>
+                            <ToggleButton fx:id="randomToggle" text="Aleatória" toggleGroup="$colorGroup" styleClass="segmented-toggle"/>
+                            <ToggleButton fx:id="blackToggle" text="Pretas" toggleGroup="$colorGroup" styleClass="segmented-toggle"/>
+                        </HBox>
+                    </VBox>
+                    <VBox spacing="6">
+                        <Label text="Modalidade de tempo (MVP)" styleClass="text-primary"/>
+                        <Label fx:id="timeControlLabel" styleClass="badge"/>
+                    </VBox>
+                </HBox>
+
+                <VBox spacing="6">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="Interface de rede exibida (LAN / Radmin VPN / Virtual)" styleClass="text-primary" HBox.hgrow="ALWAYS"/>
+                        <Button text="Atualizar interfaces" onAction="#handleRefreshAdapters"/>
+                    </HBox>
+                    <ComboBox fx:id="adapterCombo" maxWidth="Infinity"/>
+                    <Label text="O servidor aceita conexões de todas as interfaces locais, mas destaca o IP escolhido acima para o oponente."
+                           styleClass="text-caption" wrapText="true"/>
+                </VBox>
+
+                <CheckBox fx:id="discoverableCheck" text="Anunciar partida automaticamente na rede local (descoberta LAN UDP)"/>
+
+                <Label fx:id="errorLabel" styleClass="text-error" wrapText="true"/>
+
+                <HBox alignment="CENTER_RIGHT" spacing="12">
+                    <Button text="Cancelar" onAction="#handleBackHome"/>
+                    <Button text="Iniciar Sala e Aguardar Oponente" styleClass="btn-primary" onAction="#handleCreateAndHost"/>
+                </HBox>
+            </VBox>
+
+            <!-- Waiting For Player Card -->
+            <VBox fx:id="waitingCard" styleClass="card" spacing="18" maxWidth="560" maxHeight="400" alignment="CENTER_LEFT">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="lobbyTitleLabel" styleClass="title-section" HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="statusBadgeLabel" styleClass="badge, badge-warning"/>
+                </HBox>
+
+                <Label fx:id="lobbyMetaLabel" styleClass="text-secondary"/>
+
+                <VBox styleClass="elevated-panel" spacing="8">
+                    <Label text="Endereço para o oponente conectar (LAN / Radmin VPN / similar):" styleClass="text-secondary"/>
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label fx:id="endpointLabel" styleClass="title-section, text-mono" HBox.hgrow="ALWAYS"/>
+                        <Button text="Copiar IP:Porta" styleClass="btn-primary" onAction="#handleCopyEndpoint"/>
+                    </HBox>
+                    <Label fx:id="primaryLanIpLabel" styleClass="text-caption, text-mono"/>
+                    <Label fx:id="copyFeedbackLabel" text="Endereço copiado para a área de transferência!" styleClass="text-success"/>
+                </VBox>
+
+                <HBox alignment="CENTER_RIGHT" spacing="12">
+                    <Button text="Encerrar Sala" styleClass="btn-danger" onAction="#handleCancelLobby"/>
+                </HBox>
+            </VBox>
+        </StackPane>
+    </center>
+</BorderPane>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.chesslan.presentation.screen.history.HistoryReplayController"
+            styleClass="app-canvas">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <padding><Insets top="16" right="24" bottom="8" left="24"/></padding>
+            <Button text="← Voltar" onAction="#handleBackHome"/>
+            <Label text="Histórico de Partidas (Offline)" styleClass="title-display"/>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="20">
+            <padding><Insets top="8" right="24" bottom="20" left="24"/></padding>
+
+            <!-- Saved Matches List -->
+            <VBox styleClass="card" spacing="10" prefWidth="340" minWidth="290">
+                <Label text="Partidas Registradas" styleClass="title-section"/>
+                <ListView fx:id="matchListView" VBox.vgrow="ALWAYS"/>
+            </VBox>
+
+            <!-- Replay Area -->
+            <VBox spacing="12" HBox.hgrow="ALWAYS">
+                <VBox styleClass="card-compact" spacing="4">
+                    <Label fx:id="headerTitleLabel" styleClass="title-section"/>
+                    <Label fx:id="headerMetaLabel" styleClass="text-secondary" wrapText="true"/>
+                </VBox>
+
+                <HBox spacing="16" VBox.vgrow="ALWAYS">
+                    <StackPane fx:id="boardHostPane" HBox.hgrow="ALWAYS" minHeight="340"/>
+
+                    <VBox styleClass="card-compact" spacing="10" prefWidth="260" minWidth="230">
+                        <Label text="Movimentos" styleClass="title-section"/>
+                        <VBox fx:id="moveListHostPane" VBox.vgrow="ALWAYS"/>
+                        <Label fx:id="plyIndicatorLabel" styleClass="text-caption"/>
+                        <HBox spacing="6" alignment="CENTER">
+                            <Button text="|&lt;&lt;" onAction="#handleFirst" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Button text="&lt;" onAction="#handlePrev" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Button text="&gt;" onAction="#handleNext" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Button text="&gt;&gt;|" onAction="#handleLast" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        </HBox>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>
