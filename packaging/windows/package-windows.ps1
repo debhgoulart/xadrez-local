@@ -50,6 +50,7 @@ Copy-Item "$RootDir\target\libs\*.jar" $InputDir
     --no-man-pages `
     --no-header-files `
     --compress=2
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $jpackageArgs = @(
     "--type", $PackageType,
@@ -72,4 +73,5 @@ if ($PackageType -ne "app-image") {
 }
 
 & "$JavaHome\bin\jpackage.exe" @jpackageArgs
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "Windows package generated in: $DestDir"

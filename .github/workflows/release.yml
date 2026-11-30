@@ -20,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -66,7 +66,7 @@ jobs:
           cp target/installer-linux/*.deb "dist/ChessLAN-${APP_VERSION}-linux-x64.deb"
 
       - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: chesslan-linux
           path: dist/*
@@ -76,10 +76,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -114,16 +114,21 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path "target\installer-windows\ChessLAN" -DestinationPath "dist\ChessLAN-$ver-windows-x64-portable.zip" -Force
 
-      - name: Install WiX Toolset 3.14.1 (for MSI)
-        continue-on-error: true
+      - name: Download WiX Toolset 3.14.1 binaries (for MSI)
         shell: pwsh
-        run: choco install wixtoolset --version=3.14.1 -y
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            $wixDir = "$env:RUNNER_TEMP\wix314"
+            New-Item -ItemType Directory -Force -Path $wixDir | Out-Null
+            Invoke-WebRequest -Uri "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip" -OutFile "$env:RUNNER_TEMP\wix314.zip"
+            Expand-Archive -Path "$env:RUNNER_TEMP\wix314.zip" -DestinationPath $wixDir -Force
+            $wixDir | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
 
       - name: Build Windows .msi installer
         continue-on-error: true
         shell: pwsh
         run: |
-          $env:PATH += ";C:\Program Files (x86)\WiX Toolset v3.14\bin"
           $ver = "${{ steps.version.outputs.app_version }}"
           .\packaging\windows\package-windows.ps1 `
             -PackageType msi `
@@ -135,7 +140,7 @@ jobs:
           }
 
       - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: chesslan-windows
           path: dist/*
@@ -147,13 +152,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: dist/*
           generate_release_notes: true
