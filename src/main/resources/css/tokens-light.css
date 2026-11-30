@@ -1,0 +1,28 @@
+/* ChessLAN Design System — Light Theme Tokens */
+.root {
+    -cl-bg-canvas: #F4F5F7;
+    -cl-bg-surface: #FFFFFF;
+    -cl-bg-elevated: #E9EDF2;
+    -cl-bg-hover: #DCE3EC;
+    -cl-border-subtle: #D5DCE4;
+    -cl-text-primary: #1A2028;
+    -cl-text-secondary: #526071;
+    -cl-text-muted: #768496;
+    -cl-accent-primary: #1F8456;
+    -cl-accent-primary-hover: #196D47;
+    -cl-accent-primary-text: #FFFFFF;
+    -cl-danger: #C93B37;
+    -cl-danger-hover: #B02F2C;
+    -cl-warning: #C87D16;
+    -cl-board-light: #EEE7D3;
+    -cl-board-dark: #6D8C71;
+    -cl-board-coord-on-light: #6D8C71;
+    -cl-board-coord-on-dark: #EEE7D3;
+    -cl-board-selected: rgba(246, 206, 70, 0.60);
+    -cl-board-last-move: rgba(170, 204, 68, 0.50);
+    -cl-board-check: #D93838;
+    -cl-board-legal-dot: rgba(20, 24, 28, 0.25);
+    -cl-status-online: #1F8456;
+    -cl-status-waiting: #C87D16;
+    -cl-status-offline: #C93B37;
+}

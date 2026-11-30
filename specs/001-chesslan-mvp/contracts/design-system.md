@@ -31,7 +31,7 @@ Este documento define o Design System proprietário do ChessLAN para JavaFX (FXM
 
 ## 2. Tipografia e Escala de Espaçamento
 
-- **Fonte UI**: `"Inter"`, `"Segoe UI"`, `"Noto Sans"`, sans-serif (fallback seguro multiplataforma Linux/Windows).
+- **Fonte UI**: `"Segoe UI"`, `"Noto Sans"`, `"Liberation Sans"`, sans-serif (fallback nativo multiplataforma Windows/Linux).
 - **Fonte Monospace (IP:Porta, notação SAN/PGN)**: `"JetBrains Mono"`, `"Consolas"`, `"Noto Sans Mono"`, monospace.
 - **Escala tipográfica**:
   - `Display / Título Tela`: `24px` SemiBold

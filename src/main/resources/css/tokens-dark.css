@@ -1,0 +1,28 @@
+/* ChessLAN Design System — Dark Theme Tokens (Default) */
+.root {
+    -cl-bg-canvas: #16191D;
+    -cl-bg-surface: #1F242B;
+    -cl-bg-elevated: #282F38;
+    -cl-bg-hover: #313945;
+    -cl-border-subtle: #323B46;
+    -cl-text-primary: #F1F4F8;
+    -cl-text-secondary: #A4B0BE;
+    -cl-text-muted: #748192;
+    -cl-accent-primary: #2E9E6B;
+    -cl-accent-primary-hover: #36B57B;
+    -cl-accent-primary-text: #FFFFFF;
+    -cl-danger: #D9534F;
+    -cl-danger-hover: #E56460;
+    -cl-warning: #E09F3E;
+    -cl-board-light: #E6DEC8;
+    -cl-board-dark: #5F7F63;
+    -cl-board-coord-on-light: #5F7F63;
+    -cl-board-coord-on-dark: #E6DEC8;
+    -cl-board-selected: rgba(246, 206, 70, 0.55);
+    -cl-board-last-move: rgba(170, 204, 68, 0.45);
+    -cl-board-check: #E04747;
+    -cl-board-legal-dot: rgba(20, 24, 28, 0.30);
+    -cl-status-online: #2E9E6B;
+    -cl-status-waiting: #E09F3E;
+    -cl-status-offline: #D9534F;
+}

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.chesslan.presentation.screen.home.HomeController"
+           styleClass="app-canvas">
+    <padding>
+        <Insets top="32" right="32" bottom="32" left="32"/>
+    </padding>
+
+    <VBox alignment="CENTER" spacing="24" maxWidth="540">
+        <!-- Brand Header -->
+        <VBox alignment="CENTER" spacing="6">
+            <Label text="ChessLAN" styleClass="title-display"/>
+            <Label text="Xadrez multiplayer direto na rede local e VPN" styleClass="text-secondary"/>
+        </VBox>
+
+        <!-- First-Run Onboarding Card -->
+        <VBox fx:id="onboardingCard" styleClass="card" spacing="16" maxWidth="460">
+            <Label text="Bem-vindo ao ChessLAN" styleClass="title-section"/>
+            <Label text="Escolha seu nome de jogador para exibir aos oponentes e registrar suas partidas localmente."
+                   wrapText="true" styleClass="text-secondary"/>
+
+            <VBox spacing="6">
+                <Label text="Nome do jogador" styleClass="text-primary"/>
+                <TextField fx:id="onboardingNameField" promptText="Ex.: Carlos, Ana..." onAction="#handleSaveOnboarding"/>
+                <Label fx:id="onboardingErrorLabel" styleClass="text-error" wrapText="true"/>
+            </VBox>
+
+            <Button text="Salvar e continuar" styleClass="btn-primary" maxWidth="Infinity"
+                    onAction="#handleSaveOnboarding"/>
+        </VBox>
+
+        <!-- Main Menu Card -->
+        <VBox fx:id="menuCard" styleClass="card" spacing="16" maxWidth="460">
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="elevated-panel">
+                <Label text="Jogador:" styleClass="text-secondary"/>
+                <Label fx:id="playerBadgeLabel" styleClass="title-section" HBox.hgrow="ALWAYS"/>
+                <Label text="LAN / VPN" styleClass="badge"/>
+            </HBox>
+
+            <VBox spacing="10">
+                <Button fx:id="createMatchButton" text="Criar Partida  —  Hospedar uma sala na rede"
+                        styleClass="btn-primary, btn-nav" maxWidth="Infinity" onAction="#handleCreateMatch"/>
+                <Button text="Encontrar Partida  —  Descobrir na LAN ou entrar por IP"
+                        styleClass="btn-nav" maxWidth="Infinity" onAction="#handleFindMatch"/>
+                <Button text="Histórico de Partidas  —  Consultar e reproduzir offline"
+                        styleClass="btn-nav" maxWidth="Infinity" onAction="#handleHistory"/>
+                <Button text="Configurações  —  Perfil, tema claro/escuro e rede"
+                        styleClass="btn-nav" maxWidth="Infinity" onAction="#handleSettings"/>
+                <Separator/>
+                <Button text="Sair" styleClass="btn-nav" maxWidth="Infinity" onAction="#handleExit"/>
+            </VBox>
+        </VBox>
+    </VBox>
+</StackPane>

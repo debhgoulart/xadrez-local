@@ -1,0 +1,260 @@
+/* ChessLAN Design System — Shared Structural Styles */
+.root {
+    -fx-font-family: "Segoe UI", "Noto Sans", "Liberation Sans", sans-serif;
+    -fx-font-size: 14px;
+    -fx-background-color: -cl-bg-canvas;
+    -fx-text-fill: -cl-text-primary;
+}
+
+.app-canvas {
+    -fx-background-color: -cl-bg-canvas;
+}
+
+.card {
+    -fx-background-color: -cl-bg-surface;
+    -fx-background-radius: 12px;
+    -fx-border-color: -cl-border-subtle;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+    -fx-padding: 20px;
+}
+
+.card-compact {
+    -fx-background-color: -cl-bg-surface;
+    -fx-background-radius: 10px;
+    -fx-border-color: -cl-border-subtle;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 12px;
+}
+
+.elevated-panel {
+    -fx-background-color: -cl-bg-elevated;
+    -fx-background-radius: 8px;
+    -fx-border-color: -cl-border-subtle;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 12px;
+}
+
+.title-display {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cl-text-primary;
+}
+
+.title-section {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cl-text-primary;
+}
+
+.text-primary {
+    -fx-text-fill: -cl-text-primary;
+}
+
+.text-secondary {
+    -fx-text-fill: -cl-text-secondary;
+    -fx-font-size: 13px;
+}
+
+.text-caption {
+    -fx-text-fill: -cl-text-muted;
+    -fx-font-size: 12px;
+}
+
+.text-mono {
+    -fx-font-family: "JetBrains Mono", "Consolas", "Noto Sans Mono", monospace;
+    -fx-text-fill: -cl-text-primary;
+}
+
+.text-error {
+    -fx-text-fill: -cl-danger;
+    -fx-font-size: 13px;
+}
+
+.text-warning {
+    -fx-text-fill: -cl-warning;
+    -fx-font-size: 13px;
+}
+
+.text-success {
+    -fx-text-fill: -cl-accent-primary;
+    -fx-font-size: 13px;
+}
+
+/* Buttons */
+.button {
+    -fx-background-color: -cl-bg-elevated;
+    -fx-text-fill: -cl-text-primary;
+    -fx-background-radius: 8px;
+    -fx-border-color: -cl-border-subtle;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 10px 16px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -cl-bg-hover;
+}
+
+.button:disabled {
+    -fx-opacity: 0.5;
+    -fx-cursor: default;
+}
+
+.btn-primary {
+    -fx-background-color: -cl-accent-primary;
+    -fx-text-fill: -cl-accent-primary-text;
+    -fx-border-color: transparent;
+}
+
+.btn-primary:hover {
+    -fx-background-color: -cl-accent-primary-hover;
+}
+
+.btn-danger {
+    -fx-background-color: -cl-danger;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: transparent;
+}
+
+.btn-danger:hover {
+    -fx-background-color: -cl-danger-hover;
+}
+
+.btn-nav {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 14px 18px;
+    -fx-font-size: 15px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+}
+
+/* Form inputs */
+.text-field, .combo-box {
+    -fx-background-color: -cl-bg-elevated;
+    -fx-text-fill: -cl-text-primary;
+    -fx-prompt-text-fill: -cl-text-muted;
+    -fx-background-radius: 8px;
+    -fx-border-color: -cl-border-subtle;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 8px 12px;
+}
+
+.text-field:focused, .combo-box:focused {
+    -fx-border-color: -cl-accent-primary;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: -cl-text-primary;
+    -fx-background-color: -cl-bg-elevated;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: -cl-bg-surface;
+    -fx-border-color: -cl-border-subtle;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: -cl-bg-hover;
+}
+
+.check-box {
+    -fx-text-fill: -cl-text-primary;
+}
+
+.radio-button, .toggle-button {
+    -fx-text-fill: -cl-text-primary;
+}
+
+.segmented-toggle {
+    -fx-background-color: -cl-bg-elevated;
+    -fx-text-fill: -cl-text-primary;
+    -fx-border-color: -cl-border-subtle;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-padding: 8px 14px;
+}
+
+.segmented-toggle:selected {
+    -fx-background-color: -cl-accent-primary;
+    -fx-text-fill: -cl-accent-primary-text;
+    -fx-border-color: transparent;
+}
+
+/* Badges */
+.badge {
+    -fx-background-color: -cl-bg-elevated;
+    -fx-text-fill: -cl-text-secondary;
+    -fx-background-radius: 999px;
+    -fx-padding: 4px 10px;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.badge-active {
+    -fx-background-color: -cl-accent-primary;
+    -fx-text-fill: #FFFFFF;
+}
+
+.badge-warning {
+    -fx-background-color: -cl-warning;
+    -fx-text-fill: #1A2028;
+}
+
+.badge-danger {
+    -fx-background-color: -cl-danger;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Lists & Tables */
+.list-view, .table-view {
+    -fx-background-color: -cl-bg-surface;
+    -fx-border-color: -cl-border-subtle;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -cl-text-primary;
+    -fx-padding: 8px 10px;
+}
+
+.list-cell:filled:hover {
+    -fx-background-color: -cl-bg-elevated;
+}
+
+.list-cell:filled:selected {
+    -fx-background-color: -cl-accent-primary;
+    -fx-text-fill: #FFFFFF;
+}
+
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.banner-draw-offer {
+    -fx-background-color: -cl-bg-elevated;
+    -fx-border-color: -cl-warning;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 12px;
+}
+
+.board-frame {
+    -fx-border-color: -cl-border-subtle;
+    -fx-border-width: 2px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+}
