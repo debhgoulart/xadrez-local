@@ -205,9 +205,10 @@ class TcpMatchSyncIntegrationTest {
 
         CountDownLatch pairedLatch = new CountDownLatch(2);
         CountDownLatch endLatch = new CountDownLatch(2);
+        CountDownLatch afterPly2ClockLatch = new CountDownLatch(1);
         CountDownLatch periodicClockSyncLatch = new CountDownLatch(1);
         AtomicReference<CountDownLatch> moveStepLatch = new AtomicReference<>(new CountDownLatch(2));
-        AtomicReference<ClockSnapshot> clientLatestClock = new AtomicReference<>();
+        AtomicReference<ClockSnapshot> afterPly2Clock = new AtomicReference<>();
         AtomicReference<GameOutcome> hostEndOutcome = new AtomicReference<>();
         AtomicReference<GameOutcome> clientEndOutcome = new AtomicReference<>();
 
@@ -217,11 +218,13 @@ class TcpMatchSyncIntegrationTest {
                 if (session.moveCount() > 0) moveStepLatch.get().countDown();
             }
             @Override public void onClockUpdated(ClockSnapshot snapshot) {
-                clientLatestClock.set(snapshot);
                 if (snapshot.whiteClockStarted()
-                        && snapshot.runningColor() == PieceColor.WHITE
-                        && snapshot.whiteRemainingMs() <= 58_000L) {
-                    periodicClockSyncLatch.countDown();
+                        && snapshot.runningColor() == PieceColor.WHITE) {
+                    afterPly2Clock.compareAndSet(null, snapshot);
+                    afterPly2ClockLatch.countDown();
+                    if (snapshot.whiteRemainingMs() <= 58_000L) {
+                        periodicClockSyncLatch.countDown();
+                    }
                 }
             }
             @Override public void onMoveRejected(String reason) { fail("Unexpected rejection: " + reason); }
@@ -256,7 +259,8 @@ class TcpMatchSyncIntegrationTest {
         hostNanos.addAndGet(4_000_000_000L);
         playAndMeasure(clientActive, "e7", "e5", moveStepLatch);
 
-        ClockSnapshot afterPly2 = clientLatestClock.get();
+        assertTrue(afterPly2ClockLatch.await(3, TimeUnit.SECONDS), "Clock update after ply 2 did not arrive");
+        ClockSnapshot afterPly2 = afterPly2Clock.get();
         assertNotNull(afterPly2);
         assertEquals(60_000L, afterPly2.whiteRemainingMs());
         assertEquals(58_000L, afterPly2.blackRemainingMs());
